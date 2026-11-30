@@ -1,4 +1,4 @@
-/** The top bar turns solid once the page scrolls; feature cards and the stage light up under the pointer. */
+/** The top bar turns solid once the page scrolls; feature cards, world cards and the stage light up under the pointer. */
 export function initBar() {
   const bar = document.getElementById('bar');
   if (bar) {
@@ -7,7 +7,7 @@ export function initBar() {
     onScroll();
   }
   initMenu();
-  document.querySelectorAll<HTMLElement>('.feat, .stage').forEach((el) =>
+  document.querySelectorAll<HTMLElement>('.feat, .world, .stage').forEach((el) =>
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -25,7 +25,7 @@ function initMenu() {
   const menu = document.getElementById('menu');
   const bar = document.getElementById('bar');
   if (!btn || !menu || !bar) return;
-  const wide = matchMedia('(min-width: 961px)');
+  const wide = matchMedia('(min-width: 1041px)');
   const set = (open: boolean) => {
     if (open === !menu.hidden) return;
     menu.hidden = !open;

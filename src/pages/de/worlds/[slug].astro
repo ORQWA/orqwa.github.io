@@ -1,0 +1,8 @@
+---
+import World from '../../../views/World.astro';
+import { worlds, type World as W } from '../../../lib/worlds';
+
+export const getStaticPaths = () => worlds.map((world) => ({ params: { slug: world.slug }, props: { world } }));
+const { world } = Astro.props as { world: W };
+---
+<World lang="de" world={world} />
