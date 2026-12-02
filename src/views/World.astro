@@ -5,14 +5,23 @@ import BuyButton from '../components/BuyButton.astro';
 import Profile from '../components/Profile.astro';
 import { t, pageUrl, dateLocale, type Lang } from '../i18n';
 import { mb } from '../lib/assets';
-import { CURRENCY, type World } from '../lib/worlds';
+import { CURRENCY, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
 
 interface Props { lang: Lang; world: World }
 const { lang, world: w } = Astro.props;
 const T = (en: string) => t(lang, en);
 const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFractionDigits: d });
 const size = w.size >= 1024 ** 3 ? `${n(w.size / 1024 ** 3, 1)} GB` : `${mb(w.size)} MB`;
-const charts = w.routes.filter((r) => r.profile?.length);
+const several = w.routes.length > 1;
+// In a world of several routes, the box offers the complete world or each route, with one Buy button
+// that follows the choice (src/scripts/worlds.ts); it starts on the complete world. Choosing a route
+// also shows it in the Routes section.
+const saves = saving(w);
+const options = singles(w).length ? [
+  { name: T('Complete World'), price: w.price, payhip: w.payhip, route: undefined, tab: undefined,
+    save: saves > 0 ? T('Save {price}').replace('{price}', `${CURRENCY} ${money(saves)}`) : '' },
+  ...singles(w).map((r) => ({ name: T(r.name), price: r.price!, payhip: r.payhip, route: r.name, tab: `route-tab-${w.routes.indexOf(r)}`, save: '' })),
+] : [];
 
 // Each thumbnail swaps the large picture (src/scripts/worlds.ts), so it carries the large version.
 const pics = await Promise.all(w.pics.map(async (p) => ({
@@ -27,9 +36,11 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{T('All worlds')}
     </a>
     <div class="world-head">
-      {w.featured ? <span class="way-tag new">{T('New World')}</span> : w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
-      <h1>{w.name}</h1>
-      <p class="lede">{T(w.region)}</p>
+      <div class="world-title">
+        <h1>{w.name}</h1>
+        <p class="lede">{T(w.region)}</p>
+      </div>
+      {w.featured ? <span class="way-tag new">{T('New')}</span> : w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
     </div>
 
     <div class="world-grid">
@@ -52,57 +63,68 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
         <section class="world-sub" aria-labelledby="about-h">
           <h2 id="about-h">{T('About This World')}</h2>
           <p class="world-blurb">{T(w.blurb)}</p>
+          <div class="world-note">
+            <p>{T('A recreation of the real route from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
+            <p>{T(w.credits)}</p>
+          </div>
         </section>
 
-        {charts.length > 0 && (
-          <section class="world-sub" aria-labelledby="elev-h">
-            <h2 id="elev-h">{T('Elevation')}</h2>
-            {charts.length > 1 && (
-              <div class="route-tabs" role="tablist" aria-label={T('Route')}>
-                {charts.map((r, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`profile-${i}`}>{T(r.name)}</button>)}
-              </div>
-            )}
-            <div class="profile-box">
-              {charts.map((r, i) => <Profile lang={lang} route={r} id={`profile-${i}`} hidden={i > 0} />)}
-            </div>
-          </section>
-        )}
-
         <section class="world-sub" aria-labelledby="routes-h">
-          <h2 id="routes-h">{T('Routes')}</h2>
-          <div class="table-wrap">
-            <table class="routes">
-              <thead><tr><th>{T('Route')}</th><th class="n">{T('Distance')}</th><th class="n">{T('Climbing')}</th><th class="n">{T('Start')}</th><th class="n">{T('Highest Point')}</th></tr></thead>
-              <tbody>
-                {w.routes.map((r) => <tr><td>{T(r.name)}</td><td class="n">{n(r.km, 1)} km</td><td class="n">{n(r.climb)} m</td><td class="n">{n(r.start)} m</td><td class="n">{n(r.top)} m</td></tr>)}
-              </tbody>
-            </table>
-          </div>
+          <h2 id="routes-h">{T(several ? 'Routes' : 'Route')}</h2>
+          {several && (
+            <div class="route-tabs" role="tablist" aria-labelledby="routes-h">
+              {w.routes.map((r, i) => <button type="button" role="tab" id={`route-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`route-${i}`}>{T(r.name)}</button>)}
+            </div>
+          )}
+          {w.routes.map((r, i) => (
+            <div class="route-panel" id={`route-${i}`} role={several ? 'tabpanel' : undefined} aria-labelledby={several ? `route-tab-${i}` : undefined} hidden={i > 0}>
+              <div class="hud hud-2">
+                <span class="label">{T('Distance')}</span><span class="label">{T('Climbing')}</span>
+                <span class="v">{n(r.km, 1)}<small>km</small></span><span class="v">{n(r.climb)}<small>m</small></span>
+              </div>
+              {r.profile?.length && <Profile lang={lang} route={r} id={`profile-${i}`} />}
+            </div>
+          ))}
         </section>
       </div>
 
       <aside class="buybox" aria-label={w.name}>
-        <span class="price">{w.price ? <><small>{CURRENCY}</small>{w.price}</> : T('Free')}</span>
-        <BuyButton lang={lang} world={w} primary />
-        <p class="via" set:html={w.price
-          ? T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')
-          : T('A free demo world, no checkout')} />
+        {options.length ? (
+          <fieldset class="buy-opts">
+            <legend class="sr-only">{T('Choose what to buy')}</legend>
+            {options.map((o, i) => (
+              <label class="buy-opt">
+                <input type="radio" name="buy" checked={i === 0} data-href={o.payhip ? payhipUrl(o.payhip) : '#'} data-route={o.route} data-tab={o.tab}>
+                <span class="buy-opt-name">{o.name}{o.save && <small class="save">{o.save}</small>}</span>
+                <span class="price"><small>{CURRENCY}</small>{money(o.price)}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : w.price > 0 && <span class="price"><small>{CURRENCY}</small>{money(w.price)}</span>}
+        <BuyButton lang={lang} world={w} primary id="buy-main" />
+        {w.price > 0 && <p class="via" set:html={T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')} />}
+        {w.tested.length > 0 && (
+          <div class="tested">
+            <span class="tested-head">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
+              {T('Tested on')}
+            </span>
+            <ul>{w.tested.map((d) => (
+              <li>
+                <span class="tested-device">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></span>
+                <span class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</span>
+              </li>
+            ))}</ul>
+            <p>{T('More devices to come. Detailed worlds need good graphics, so check your device first.')}</p>
+          </div>
+        )}
         <ul class="checks">
           {['<b>All your devices</b>, no device limit', '<b>No account</b> and no activation', '<b>Rides offline</b>, for good', '<b>Free updates</b> to this world']
             .map((c) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span set:html={T(c)} /></li>)}
         </ul>
         <dl class="spec">
-          <dt>{T('Routes')}</dt><dd>{w.routes.length}</dd>
           <dt>{T('Download')}</dt><dd>{size}</dd>
-          <dt>{T('File')}</dt><dd>{w.slug}.oqx</dd>
-          <dt>{T('Platforms')}</dt><dd>macOS, Windows, Linux, Android</dd>
         </dl>
-        {w.tested.length > 0 && (
-          <div class="tested">
-            <span class="label">{T('Tested on')}</span>
-            <ul>{w.tested.map((d) => <li><span>{d.name}</span><span class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</span></li>)}</ul>
-          </div>
-        )}
       </aside>
     </div>
   </div>

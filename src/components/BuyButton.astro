@@ -1,20 +1,25 @@
 ---
-// Buy (on Payhip, in a new tab) for a sold world, Download for a free one. The Buy icon is a bike
-// pulling an open cargo trailer: tube frame, its wheel, and the tow bar to the rear axle.
+// Buy (on Payhip, in a new tab) for a sold world or a route sold on its own, Download for a free
+// world. The Buy icon is a bike pulling an open cargo trailer: tube frame, its wheel, and the tow
+// bar to the rear axle; a route's button, in the routes table, has no icon to keep the table narrow.
 import { t, type Lang } from '../i18n';
-import { payhipUrl, type World } from '../lib/worlds';
+import { payhipUrl, type World, type Route } from '../lib/worlds';
 
-interface Props { lang: Lang; world: World; small?: boolean; primary?: boolean }
-const { lang, world, small = false, primary = world.price > 0 } = Astro.props;
+interface Props { lang: Lang; world: World; route?: Route; small?: boolean; primary?: boolean; id?: string }
+const { lang, world, route, small = false, id } = Astro.props;
+const item = route ?? world;
+const price = item.price ?? 0;
+const { primary = price > 0 } = Astro.props;
 const cls = ['btn', primary && 'btn-primary', small && 'btn-sm'].filter(Boolean).join(' ');
 ---
-{world.price > 0 && world.payhip
-  ? <a class={cls} href={payhipUrl(world.payhip)} target="_blank" rel="noopener"
-      data-umami-event="Buy world" data-umami-event-world={world.slug}>
-      <svg class="bike" viewBox="0 0 48 20" aria-hidden="true"><circle cx="30" cy="14.5" r="4.3"/><circle cx="43.5" cy="14.5" r="4.3"/><path d="M30 14.5h5l-1.6-7 7.1-.3 3 7.3M35 14.5l5.5-7.3M30 14.5l3.4-7M31.8 6.2h3.4M40.5 7.2l-.5-2.3h2.2M1.5 8h14M2.5 13h12M2.5 8v5M14.5 8v5M15.5 8l2.5-2.6h8.8l3.2 9.1"/><circle cx="9" cy="14.2" r="3.4"/></svg>
+{price > 0
+  ? <a class={cls} id={id} href={item.payhip ? payhipUrl(item.payhip) : '#'} target="_blank" rel="noopener"
+      aria-label={route ? `${t(lang, 'Buy')}: ${t(lang, route.name)}` : undefined}
+      data-umami-event={route ? 'Buy route' : 'Buy world'} data-umami-event-world={world.slug} data-umami-event-route={route?.name}>
+      {!route && <svg class="bike" viewBox="0 0 48 20" aria-hidden="true"><circle cx="30" cy="14.5" r="4.3"/><circle cx="43.5" cy="14.5" r="4.3"/><path d="M30 14.5h5l-1.6-7 7.1-.3 3 7.3M35 14.5l5.5-7.3M30 14.5l3.4-7M31.8 6.2h3.4M40.5 7.2l-.5-2.3h2.2M1.5 8h14M2.5 13h12M2.5 8v5M14.5 8v5M15.5 8l2.5-2.6h8.8l3.2 9.1"/><circle cx="9" cy="14.2" r="3.4"/></svg>}
       {t(lang, 'Buy')}
     </a>
-  : <a class={cls} href={world.download} data-umami-event="Download world" data-umami-event-world={world.slug}>
+  : <a class={cls} id={id} href={world.download} data-umami-event="Download world" data-umami-event-world={world.slug}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
       {t(lang, 'Download')}
     </a>}

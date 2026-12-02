@@ -2,30 +2,33 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import BuyButton from '../components/BuyButton.astro';
+import Price from '../components/Price.astro';
+import FeaturedWorld from '../components/FeaturedWorld.astro';
+import Flag from '../components/Flag.astro';
 import { t, pageUrl, dateLocale, type Lang } from '../i18n';
-import { worlds, totalKm, maxClimb, summit, CURRENCY, type World } from '../lib/worlds';
+import { worlds, totalKm, maxClimb, countryName, type World } from '../lib/worlds';
 import videoCourse from '../../orqwa-docs/images/readme/video-course.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = (en: string) => t(lang, en);
-const n = (x: number) => Math.round(x).toLocaleString(dateLocale(lang));
+const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFractionDigits: d });
 const worldUrl = (w: World) => pageUrl(lang, 'worlds', `${w.slug}/`);
 
+// The featured world is shown large on top, and again among all worlds.
 const featured = worlds.find((w) => w.featured);
-const grid = worlds.filter((w) => w !== featured);
-
-// The featured world's longest climb, traced across the bottom of its picture.
-const climb = featured?.routes.reduce((a, r) => (r.climb > a.climb ? r : a));
-const trace = (() => {
-  const pts = climb?.profile;
-  if (!climb || !pts?.length || climb.top <= climb.start) return '';
-  return pts.map(([k, m], i) => `${i ? 'L' : 'M'}${(k / climb.km * 1000).toFixed(1)} ${(92 - (m - climb.start) / (climb.top - climb.start) * 82).toFixed(1)}`).join('');
-})();
+// The countries of all worlds, for the filter above them (src/scripts/worlds.ts), by name.
+const countries = [...new Set(worlds.map((w) => w.country))]
+  .map((code) => ({ code, name: countryName(code, lang), count: worlds.filter((w) => w.country === code).length }))
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
 
 const faq = [
   ['Can I ride a world on all my devices?', 'Yes, a world you buy is yours to use on all your own devices, with no activation and no device limit. Detailed worlds need a capable graphics chip, though, and may run poorly on older or low-end devices. Each world lists the devices it was tested on, so check that list before you buy.'],
   ['Does ORQWA check my purchase online?', "No. ORQWA contacts nothing for a world. It only checks the file's signature, on your device, to make sure the world is ours and intact."],
+  ['Can I buy single routes?', 'In a world with several routes, yes. Buy only the routes you want, or the complete world with all its routes for less. A world with one route is sold as a whole.'],
+  ['Can I ride world routes in a group ride?', 'Not yet. For now, you ride world routes on your own. For group rides, use any route you import as a GPX file.'],
+  ['Can I ride freely on the roads in the world?', "No. Like any GPX route, a world's routes are ridden along a predefined line."],
+  ['How true to life are the worlds?', 'The road, its gradients and the landscape come from official geodata. Buildings, trees and roadside details are recreated from it, so they resemble the place without matching it exactly.'],
   ['What happens when a world gets an update?', "We'll email you when a world gets an update. The download link in your receipt always gives you the latest version, and updates are free."],
   ['Can I share a world?', 'Please play fair, like we do. Keep your worlds to yourself, and point friends to this page instead.'],
 ];
@@ -56,62 +59,40 @@ const faq = [
       </div>
     </div>
 
-    {featured && (
-      <article class="feature" aria-labelledby="feat-h">
-        <div class="feature-pic">
-          <Image src={featured.pics[0].src} alt={T(featured.pics[0].alt)} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1180px) 100vw, 1100px" loading="eager" />
-          {trace && <svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="trace-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EB0FF" stop-opacity=".28" /><stop offset="1" stop-color="#2EB0FF" stop-opacity="0" /></linearGradient></defs>
-            <path d={`${trace}L1000 100L0 100Z`} fill="url(#trace-fill)" /><path class="trace-ln" d={trace} />
-          </svg>}
-          <div class="feature-copy">
-            <span class="way-tag new">{T('New World')}</span>
-            <h2 id="feat-h"><a href={worldUrl(featured)}>{featured.name}</a></h2>
-            <p>{T(featured.region)}</p>
-          </div>
-        </div>
-        <div class="feature-bar">
-          <div class="hud hud-4">
-            <span class="label">{T('Routes')}</span><span class="label">{T('Distance')}</span><span class="label">{T('Longest Climb')}</span><span class="label">{T('Summit')}</span>
-            <span class="v">{featured.routes.length}</span>
-            <span class="v">{n(totalKm(featured))}<small>km</small></span>
-            <span class="v">{n(maxClimb(featured))}<small>m</small></span>
-            <span class="v">{n(summit(featured))}<small>m</small></span>
-          </div>
-          <div class="buy">
-            <span class="price"><small>{CURRENCY}</small>{featured.price}</span>
-            <a class="btn" href={worldUrl(featured)}>{T('Details')}</a>
-            <BuyButton lang={lang} world={featured} />
-          </div>
-        </div>
-      </article>
-    )}
+    {featured && <FeaturedWorld lang={lang} world={featured} eager />}
 
     <section class="store-block" aria-labelledby="all-h">
       <div class="store-head">
         <h2 id="all-h">{T('All Worlds')}</h2>
         <p>{T('Prices include VAT where it applies. Payhip shows the final amount at checkout.')}</p>
       </div>
+      <div class="country-filter" role="group" aria-label={T('Country')} hidden>
+        <button type="button" aria-pressed="true" data-country="">{T('All')}<span class="count">{worlds.length}</span></button>
+        {countries.map((c) => (
+          <button type="button" aria-pressed="false" data-country={c.code}><Flag lang={lang} code={c.code} label={false} />{c.name}<span class="count">{c.count}</span></button>
+        ))}
+      </div>
       <ul class="worlds">
-        {grid.map((w) => (
-          <li class="world">
+        {worlds.map((w) => (
+          <li class="world" data-country={w.country}>
             <div class="world-pic">
+              <Flag lang={lang} code={w.country} named />
               <Image src={w.pics[0].src} alt={T(w.pics[0].alt)} widths={[480, 720, 960]} sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 380px" />
             </div>
             <div class="world-body">
               <div class="world-top">
                 <h3><a href={worldUrl(w)}>{w.name}</a></h3>
-                {w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
+                {w.price === 0 ? <span class="way-tag free">{T('Free')}</span> : w.featured && <span class="way-tag new">{T('New')}</span>}
               </div>
               <p class="world-region">{T(w.region)}</p>
               <p class="world-stats">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>{n(totalKm(w))} km</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>{n(totalKm(w), 1)} km</span>
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-8 4 4 8-10M15 5h6v6"/></svg>{T('{m} m up').replace('{m}', n(maxClimb(w)))}</span>
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M6 8h9a3 3 0 0 1 0 6H6"/></svg>{T(w.routes.length === 1 ? '1 route' : '{n} routes').replace('{n}', String(w.routes.length))}</span>
               </p>
             </div>
             <div class="world-foot">
-              <span class="price">{w.price ? <><small>{CURRENCY}</small>{w.price}</> : T('Free')}</span>
+              <Price lang={lang} world={w} />
               <BuyButton lang={lang} world={w} small />
             </div>
           </li>

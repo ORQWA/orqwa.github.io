@@ -1,4 +1,7 @@
-/** A world's page: the thumbnails swap the large picture, and the route tabs swap the elevation profile. */
+/** The Worlds page: the country filter shows only the worlds of the chosen country.
+ *  A world's page: the thumbnails swap the large picture, the route tabs swap the route's figures and
+ *  elevation, and the choice in the buy box (complete world or one route) sets where Buy leads and
+ *  shows the chosen route. */
 export function initWorlds() {
   const main = document.getElementById('gallery-main') as HTMLImageElement | null;
   document.querySelectorAll<HTMLButtonElement>('.thumbs button').forEach((b, _, all) =>
@@ -14,9 +17,29 @@ export function initWorlds() {
     tab.addEventListener('click', () => {
       all.forEach((x) => {
         x.setAttribute('aria-selected', String(x === tab));
-        // The panels are SVG drawings, which have no hidden property, so the attribute is set.
         document.getElementById(x.getAttribute('aria-controls')!)?.toggleAttribute('hidden', x !== tab);
       });
     }),
   );
+  const buy = document.getElementById('buy-main') as HTMLAnchorElement | null;
+  document.querySelectorAll<HTMLInputElement>('.buy-opts input').forEach((input) =>
+    input.addEventListener('change', () => {
+      if (!buy || !input.checked) return;
+      buy.href = input.dataset.href!;
+      buy.dataset.umamiEvent = input.dataset.route ? 'Buy route' : 'Buy world';
+      if (input.dataset.route) buy.dataset.umamiEventRoute = input.dataset.route;
+      else delete buy.dataset.umamiEventRoute;
+      if (input.dataset.tab) document.getElementById(input.dataset.tab)?.click();
+    }),
+  );
+  const filter = document.querySelector<HTMLElement>('.country-filter');
+  if (filter) {
+    const buttons = filter.querySelectorAll<HTMLButtonElement>('button');
+    const cards = document.querySelectorAll<HTMLElement>('.worlds .world');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      cards.forEach((c) => { c.hidden = !!b.dataset.country && c.dataset.country !== b.dataset.country; });
+    }));
+    filter.hidden = false;
+  }
 }

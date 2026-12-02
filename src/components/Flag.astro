@@ -1,0 +1,23 @@
+---
+// A country's flag, drawn inline and round: flag emoji show as two letters on Windows. With its name
+// (named), it is a dark pill to lay over a picture. Add a country's flag here when a world from it goes
+// on sale; without one, the country code is shown instead.
+import { countryName } from '../lib/worlds';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang; code: string; /** As a pill with the country's name. */ named?: boolean; /** False beside the country's name, which says it already. */ label?: boolean }
+const { lang, code, named = false, label = !named } = Astro.props;
+const flags: Record<string, string> = {
+  CH: '<rect width="32" height="32" fill="#DA291C"/><path fill="#fff" d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/>',
+};
+const name = countryName(code, lang);
+const flag = flags[code];
+---
+{named
+  ? <span class="country-tag">
+      <span class="flag" aria-hidden="true">{flag ? <svg viewBox="0 0 32 32" preserveAspectRatio="xMidYMid slice" set:html={flag} /> : code}</span>
+      {name}
+    </span>
+  : <span class="flag" title={label ? name : undefined} role={label ? 'img' : undefined} aria-label={label ? name : undefined} aria-hidden={label ? undefined : 'true'}>
+      {flag ? <svg viewBox="0 0 32 32" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={flag} /> : <span aria-hidden="true">{code}</span>}
+    </span>}

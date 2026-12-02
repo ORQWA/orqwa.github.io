@@ -1,0 +1,62 @@
+---
+// The featured world, large: its picture with its longest climb traced across the bottom, its figures,
+// price and Buy, on the Worlds page. On the home page (compact) only its name, its price (from the
+// cheapest route) and the way to its page, so the app's Download stays the one main button there.
+import { Image } from 'astro:assets';
+import BuyButton from './BuyButton.astro';
+import Price from './Price.astro';
+import Flag from './Flag.astro';
+import { t, pageUrl, dateLocale, type Lang } from '../i18n';
+import { CURRENCY, money, singles, fromPrice, totalKm, maxClimb, summit, type World } from '../lib/worlds';
+
+interface Props { lang: Lang; world: World; /** The heading level of the world's name. */ level?: 2 | 3; eager?: boolean; compact?: boolean }
+const { lang, world: w, level = 2, eager = false, compact = false } = Astro.props;
+const several = singles(w).length > 0;
+const T = (en: string) => t(lang, en);
+const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFractionDigits: d });
+const url = pageUrl(lang, 'worlds', `${w.slug}/`);
+const H = level === 3 ? 'h3' : 'h2';
+
+// A flat route is drawn on at least 400 m of height, so a lake shore doesn't look like a pass.
+const climb = w.routes.reduce((a, r) => (r.climb > a.climb ? r : a));
+const trace = (() => {
+  const pts = climb.profile;
+  if (!pts?.length) return '';
+  const lo = Math.min(...pts.map((p) => p[1])), span = Math.max(400, Math.max(...pts.map((p) => p[1])) - lo);
+  return pts.map(([k, m], i) => `${i ? 'L' : 'M'}${(k / climb.km * 1000).toFixed(1)} ${(92 - (m - lo) / span * 82).toFixed(1)}`).join('');
+})();
+---
+<article class="feature" aria-labelledby="feat-h">
+  <div class="feature-pic">
+    <Image src={w.pics[0].src} alt={T(w.pics[0].alt)} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1180px) 100vw, 1100px" loading={eager ? 'eager' : 'lazy'} />
+    {trace && <svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="trace-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EB0FF" stop-opacity=".28" /><stop offset="1" stop-color="#2EB0FF" stop-opacity="0" /></linearGradient></defs>
+      <path d={`${trace}L1000 100L0 100Z`} fill="url(#trace-fill)" /><path class="trace-ln" d={trace} />
+    </svg>}
+    <div class="feature-copy">
+      <span class="feature-tags"><span class="way-tag new">{T('New')}</span><Flag lang={lang} code={w.country} named /></span>
+      <H id="feat-h"><a href={url}>{w.name}</a></H>
+      <p>{T(w.region)}</p>
+      {compact && (
+        <div class="feature-go">
+          <span class="price">{several && <small>{T('From')}</small>}<small>{CURRENCY}</small>{money(several ? fromPrice(w) : w.price)}</span>
+          <a class="btn" href={url}>{T('View World')}</a>
+        </div>
+      )}
+    </div>
+  </div>
+  {!compact && <div class="feature-bar">
+    <div class="hud hud-4">
+      <span class="label">{T('Routes')}</span><span class="label">{T('Distance')}</span><span class="label">{T(w.routes.length > 1 ? 'Longest Climb' : 'Climbing')}</span><span class="label">{T('Highest Point')}</span>
+      <span class="v">{w.routes.length}</span>
+      <span class="v">{n(totalKm(w), 1)}<small>km</small></span>
+      <span class="v">{n(maxClimb(w))}<small>m</small></span>
+      <span class="v">{n(summit(w))}<small>m</small></span>
+    </div>
+    <div class="buy">
+      <Price lang={lang} world={w} />
+      <a class="btn" href={url}>{T('Details')}</a>
+      <BuyButton lang={lang} world={w} />
+    </div>
+  </div>}
+</article>

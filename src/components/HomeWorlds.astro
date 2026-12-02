@@ -1,0 +1,36 @@
+---
+// On the home page, after the devices: the app is free, and worlds are optional detailed roads to buy.
+// Shows the featured world large, the free demo world and the way to all worlds.
+import FeaturedWorld from './FeaturedWorld.astro';
+import { t, pageUrl, type Lang } from '../i18n';
+import { worlds } from '../lib/worlds';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = (en: string) => t(lang, en);
+const featured = worlds.find((w) => w.featured);
+const demo = worlds.find((w) => w.price === 0);
+---
+{featured && (
+  <section class="home-worlds" id="worlds" aria-labelledby="worlds-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="worlds-h" set:html={T('<em>Optional</em> Premium Worlds')} />
+        <p class="lede">{T('Everything in ORQWA stays free. If you want more, buy a detailed world to ride and help keep the app going.')}</p>
+      </div>
+      <FeaturedWorld lang={lang} world={featured} level={3} compact />
+      <div class="home-worlds-foot">
+        {demo && (
+          <p class="home-worlds-demo">
+            <span class="way-tag free">{T('Free')}</span>
+            <span>{T('Try the demo world: {name}').replace('{name}', demo.name)}</span>
+          </p>
+        )}
+        <div class="home-worlds-actions">
+          {demo && <a class="btn btn-sm" href={pageUrl(lang, 'worlds', `${demo.slug}/`)}>{T('View World')}</a>}
+          <a class="btn btn-sm" href={pageUrl(lang, 'worlds')}>{T('All worlds')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+)}

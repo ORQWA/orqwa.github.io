@@ -163,10 +163,14 @@ html.menu-open { overflow: hidden; }
 }
 
 /* Hero. The intro video fills the stage. Its last frame is the logo on the stage background,
-   at --logo-h of the video's height, so the static logo below sits exactly on top of it. */
+   at --logo-h of the video's height, so the static logo below sits exactly on top of it. The stage
+   leaves the headline and Download in the first screen on a laptop, but stays tall enough for the
+   logo (28.3vw: half the 16:9 video's height) below the bar; video and logo sit half the bar's
+   height below the middle, so the bar covers neither. */
 .hero { padding-top: 0; }
 .stage {
-  position: relative; overflow: hidden; height: min(84svh, 56.25vw); min-height: 220px;
+  position: relative; overflow: hidden; min-height: 220px;
+  height: max(min(58svh, 56.25vw), calc(28.3vw + var(--bar) + 24px));
   container-type: size;
   --logo-h: calc(.5028 * max(100cqh, 56.25cqw));
   background:
@@ -176,12 +180,13 @@ html.menu-open { overflow: hidden; }
 }
 .stage video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 50% calc(50% + var(--bar) / 2);
   opacity: 0; transition: opacity .7s ease;
 }
 .hero.is-playing .stage video { opacity: 1; transition: opacity .5s ease; }
 .lockup-wrap { position: absolute; inset: 0; pointer-events: none; }
 .lockup {
-  position: absolute; left: 50%; top: 50%; width: auto; max-width: none;
+  position: absolute; left: 50%; top: calc(50% + var(--bar) / 2); width: auto; max-width: none;
   height: var(--logo-h);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 20px 60px rgba(10, 155, 245, .25));
@@ -208,6 +213,8 @@ html.menu-open { overflow: hidden; }
     --logo-h: calc(.5028 * 56.25cqw);
   }
   .stage video, .lockup-wrap { inset: var(--top) 0 0; height: auto; }
+  .stage video { object-position: 50% 50%; }
+  .lockup { top: 50%; }
 }
 /* Phones held upright: the uncropped 16:9 video leaves the logo small. A taller stage lets the
    video fill it (cropping only its sides, where the intro has nothing important), and the logo,
@@ -230,7 +237,7 @@ html.menu-open { overflow: hidden; }
 }
 .hero.has-video:not(.is-playing) .replay { opacity: 1; }
 .hero-copy {
-  display: grid; gap: 28px; padding-block: 44px 24px;
+  display: grid; gap: 22px; padding-block: 32px 24px;
   text-align: center; justify-items: center;
 }
 .hero-copy h1 { max-width: 18ch; margin-inline: auto; }
@@ -928,6 +935,13 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .give-text p { color: var(--muted); font-size: 15px; }
 @media (max-width: 700px) { .give { grid-template-columns: auto 1fr; } .give .btn { grid-column: 1 / -1; justify-self: start; } }
 
+/* Home page, after the devices: the featured world, the free demo world and the way to all worlds. */
+.home-worlds { padding-top: var(--section-gap); }
+.home-worlds h2 em { font-style: normal; color: var(--accent-hi); } /* as the hero's "Watts" */
+.home-worlds-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 16px; padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.home-worlds-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.home-worlds-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
 /* Worlds page: the promises, the featured world with its climb traced across the picture, the world
    cards, how buying works and the questions. Checkout itself happens on Payhip. */
 .store { padding-top: calc(var(--bar) + clamp(40px, 6vw, 80px)); display: grid; gap: clamp(64px, 8vw, 96px); }
@@ -947,6 +961,9 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .way-tag.free { background: rgba(92, 209, 143, .14); color: var(--ok); }
 .price { font-size: 1.6rem; font-weight: 600; font-stretch: 86%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
 .price small { font-size: 14px; font-stretch: 100%; letter-spacing: 0; font-weight: 500; color: var(--muted); margin-right: 5px; }
+/* A world of several routes: what the whole world holds and what one route costs, under its price. */
+.price-tag { display: grid; gap: 4px; }
+.price-note { font-size: 15px; line-height: 1.4; color: var(--muted); }
 
 .feature { border: 1px solid rgba(46, 176, 255, .35); border-radius: var(--r); overflow: hidden; background: var(--deep); }
 .feature-pic { position: relative; aspect-ratio: 21 / 9; }
@@ -955,14 +972,24 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .trace { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; z-index: 1; }
 .trace-ln { fill: none; stroke: var(--accent-hi); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(46, 176, 255, .6)); }
 .feature-copy { position: absolute; left: clamp(20px, 3vw, 36px); top: clamp(20px, 3vw, 32px); z-index: 2; display: grid; gap: 10px; justify-items: start; max-width: 32ch; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
-.feature-copy h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); }
-.feature-copy h2 a { color: var(--text); text-decoration: none; }
-.feature-copy h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.feature-copy :is(h2, h3) { font-size: clamp(2rem, 4.4vw, 3.4rem); }
+.feature-copy :is(h2, h3) a { color: var(--text); text-decoration: none; }
+.feature-copy :is(h2, h3) a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .feature-copy p { color: #D5DCE6; }
 .feature-copy .way-tag { text-shadow: none; }
+.feature-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 8px; text-shadow: none; }
+/* Over the picture: solid and outlined, so it reads on any texture, yet below the hero's Download. */
+.feature-go .btn { background: rgba(7, 11, 18, .82); border-color: rgba(242, 244, 247, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.feature-go .btn:hover { background: rgba(7, 11, 18, .92); border-color: rgba(242, 244, 247, .6); }
+.feature-go .price { font-size: 2rem; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+.feature-go .price small { font-size: 15px; color: #D5DCE6; }
 .feature-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 20px clamp(20px, 3vw, 36px) 24px; border-top: 1px solid var(--line); }
 .hud.hud-4 { grid-template-columns: repeat(4, auto); }
 .buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.feature-bar .buy { gap: 14px 20px; }
+.feature-bar .price { font-size: 2.2rem; }
+.feature-bar .price small { font-size: 15px; }
+.feature-bar .btn { min-height: 48px; }
 
 .worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
 /* The whole card opens the world (its title link stretches over it); the button stays its own target. */
@@ -973,7 +1000,23 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 }
 .world:hover { border-color: rgba(46, 176, 255, .45); }
 .world:hover::before { opacity: 1; }
-.world-pic { aspect-ratio: 16 / 9; overflow: hidden; background: var(--deep); border-bottom: 1px solid var(--line); }
+.world-pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--deep); border-bottom: 1px solid var(--line); }
+/* A country's flag: square for Switzerland, its own shape for others, a thin edge against any picture. */
+.flag { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); font-size: 9px; font-weight: 600; color: var(--text); background: var(--ink); }
+.flag svg { display: block; width: 100%; height: 100%; }
+/* The country over a picture: a dark glass pill, like the site's tags, that reads on any texture. */
+.country-tag { display: inline-flex; align-items: center; gap: 7px; padding: 3px 12px 3px 4px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--text); background: rgba(7, 11, 18, .8); border: 1px solid rgba(242, 244, 247, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-shadow: none; }
+.world-pic .country-tag { position: absolute; top: 12px; left: 12px; z-index: 1; }
+.feature-tags { display: flex; align-items: center; gap: 8px; }
+.feature-tags > * { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; }
+/* Built like the country pill beside it: the same edge and the same space either side of the text. */
+.feature-tags .way-tag { padding-inline: 12px; border: 1px solid transparent; }
+/* The country filter above all worlds. */
+.country-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.country-filter button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; font: 500 15px var(--f-sans); color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
+.country-filter button:hover { color: var(--text); border-color: rgba(46, 176, 255, .45); }
+.country-filter button[aria-pressed="true"] { color: var(--text); border-color: var(--accent-hi); background: rgba(46, 176, 255, .12); }
+.country-filter .count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .world-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22, .61, .36, 1); }
 .world:hover .world-pic img { transform: scale(1.04); }
 .world-body { display: grid; gap: 4px; padding: 18px 20px 16px; flex: 1; align-content: start; }
@@ -987,9 +1030,13 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .world-stats span { display: inline-flex; align-items: center; gap: 7px; }
 .world-stats svg { width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.world-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px 16px; border-top: 1px solid var(--line); }
-.world-foot .price { font-size: 1.3rem; }
-.world-foot .btn { position: relative; z-index: 2; }
+.world-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px 18px; border-top: 1px solid var(--line); }
+.world-foot .price { font-size: 1.6rem; }
+.world-foot .btn { position: relative; z-index: 2; min-height: 44px; flex: none; }
+/* Cards side by side share their rows, so pictures, texts and prices line up across a row. */
+@supports (grid-template-rows: subgrid) {
+  .world { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+}
 
 /* Video courses, coming later: laid out like the download panel. */
 .later { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: linear-gradient(100deg, rgba(46, 176, 255, .08), rgba(46, 176, 255, .02)); }
@@ -1034,7 +1081,9 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .back { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; min-height: 44px; }
 .back:hover { color: var(--text); }
 .back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.world-head { display: grid; gap: 12px; justify-items: start; }
+.world-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.world-title { display: grid; gap: 12px; }
+.world-head > .way-tag { flex: none; margin-top: .9em; }
 .world-head .lede { font-size: 1.1rem; }
 .world-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
 .world-main { display: grid; gap: 40px; min-width: 0; }
@@ -1049,37 +1098,54 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-sub { display: grid; gap: 14px; padding-block: 0; }
 .world-sub > h2 { font-size: 1.5rem; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.2; }
 .world-blurb { color: var(--muted); max-width: 65ch; }
+.world-note { display: grid; gap: 8px; font-size: 15px; color: var(--muted); max-width: 65ch; padding-left: 14px; border-left: 2px solid var(--line); }
+/* The data's terms ask for a visible source note wherever the world's pictures are shown. */
 .route-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; width: fit-content; max-width: 100%; background: var(--panel); }
 .route-tabs button { font: 500 15px var(--f-sans); color: var(--muted); background: none; border: 0; border-radius: 8px; min-height: 38px; padding: 0 14px; cursor: pointer; }
 .route-tabs button:hover { color: var(--text); }
 .route-tabs button[aria-selected="true"] { background: rgba(46, 176, 255, .16); color: var(--text); }
-.profile-box { border: 1px solid var(--line); border-radius: var(--r); padding: 16px 16px 10px; background: var(--panel); }
+.route-panel { display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r); padding: 18px 16px 10px; background: var(--panel); }
+.route-panel .hud { padding-inline: 4px; }
+.hud.hud-2 { grid-template-columns: repeat(2, auto); }
 .profile { width: 100%; height: auto; display: block; }
 .profile .grid { stroke: var(--line); stroke-width: 1; }
 .profile .ax { fill: var(--muted); font: 400 12px var(--f-sans); font-variant-numeric: tabular-nums; }
 .profile .ln { fill: none; stroke: var(--accent-hi); stroke-width: 2; stroke-linejoin: round; }
 .profile .top { fill: var(--accent-hi); }
 .profile .top-lbl { fill: var(--text); font: 600 12.5px var(--f-sans); font-variant-numeric: tabular-nums; }
-.routes { font-variant-numeric: tabular-nums; }
-.routes td, .routes th { white-space: nowrap; }
-.routes td:first-child { color: var(--text); }
-.routes .n { text-align: right; }
 .buybox { position: sticky; top: calc(var(--bar) + 20px); display: grid; gap: 18px; padding: 24px; border-radius: var(--r); border: 1px solid rgba(46, 176, 255, .35); background: linear-gradient(160deg, rgba(46, 176, 255, .14), rgba(46, 176, 255, .03) 60%), var(--ink); }
 .buybox .price { font-size: 2.2rem; }
 .buybox .btn { width: 100%; justify-content: center; }
-.buybox .via { font-size: 14px; color: var(--muted); text-align: center; margin-top: -8px; }
+.buybox .via { font-size: 15px; color: var(--muted); text-align: center; margin-top: -8px; }
 .buybox .via a { color: var(--muted); }
 .buybox .via a:hover { color: var(--text); }
+.buybox .save { color: var(--ok); font-weight: 500; }
+/* A world of several routes: the complete world or one route, the chosen one highlighted. */
+.buy-opts { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.buy-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; transition: border-color .2s, background-color .2s; }
+.buy-opt:hover { border-color: rgba(46, 176, 255, .45); }
+.buy-opt:has(input:checked) { border-color: var(--accent-hi); background: rgba(46, 176, 255, .1); }
+.buy-opt:has(input:focus-visible) { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.buy-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-hi); }
+.buy-opt-name { display: grid; font-size: 15px; font-weight: 500; line-height: 1.35; }
+.buy-opt-name small { font-size: 15px; font-weight: 400; }
+.buybox .buy-opt .price { font-size: 1.15rem; }
 .checks { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: 15px; }
-.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; color: var(--muted); }
+.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; color: var(--text); }
 .checks svg { width: 18px; height: 18px; margin-top: 3px; stroke: var(--ok); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.checks b { color: var(--text); font-weight: 600; }
+.checks b { font-weight: inherit; } /* one weight a line: the tick already marks each promise */
 .spec { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; padding-top: 16px; border-top: 1px solid var(--line); margin: 0; }
 .spec dt { color: var(--muted); }
 .spec dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.tested { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-.tested ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+/* The tested devices, right under Buy: the one thing to check before buying. */
+.tested { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid rgba(46, 176, 255, .35); border-radius: 12px; background: rgba(46, 176, 255, .08); }
+.tested-head { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.tested-head svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--accent-hi); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tested ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.tested p { font-size: 15px; color: var(--muted); }
 .tested li { display: flex; justify-content: space-between; gap: 12px; }
+.tested-device { display: grid; }
+.tested-device span { color: var(--muted); }
 .tested .smooth { color: var(--ok); }
 .tested .reduced { color: var(--muted); }
 
@@ -1088,6 +1154,9 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
   .buybox { position: static; }
 }
 @media (max-width: 960px) {
+  .feature-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .feature-bar .buy { justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--line); }
+  .feature-bar .price-tag { margin-right: auto; }
   .worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .buying { grid-template-columns: 1fr; }
   .feature-pic { aspect-ratio: 16 / 9; }
@@ -1100,8 +1169,16 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
   .faq-head { text-align: left; }
   .worlds { grid-template-columns: 1fr; }
   .feature-pic { aspect-ratio: 4 / 3; }
-  .hud.hud-4 { grid-template-columns: repeat(2, auto); gap: 6px 28px; }
-  .feature-bar .buy { width: 100%; }
-  .feature-bar .buy .btn { flex: 1; justify-content: center; }
+  .hud.hud-4 { grid-template-columns: repeat(2, auto); gap: 2px 28px; }
+  /* Two figures a row, each under its label: the labels come first in the markup. */
+  .hud.hud-4 > :is(:nth-child(1), :nth-child(2)) { grid-row: 1; }
+  .hud.hud-4 > :is(:nth-child(5), :nth-child(6)) { grid-row: 2; }
+  .hud.hud-4 > :is(:nth-child(3), :nth-child(4)) { grid-row: 3; margin-top: 10px; }
+  .hud.hud-4 > :is(:nth-child(7), :nth-child(8)) { grid-row: 4; }
+  .feature-bar .buy { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .feature-bar .buy .price-tag { grid-column: 1 / -1; }
+  .feature-bar .buy .btn { justify-content: center; }
+  .world-body { padding: 16px 18px 14px; }
+  .world-foot { padding: 14px 18px 16px; }
   .thumbs { gap: 8px; }
 }
