@@ -25,6 +25,14 @@ import brienzTunnels from '../assets/shots/brienz-drone-tunnels.jpg';
 import brienzViaduct from '../assets/shots/brienz-drone-viaduct.jpg';
 import brienzViaductRide from '../assets/shots/brienz-free-viaduct.jpg';
 import brienzTeaser from '../assets/shots/brienz-teaser-poster.jpg';
+import gotthardProfiles from './gotthard-profiles.json';
+// Swiss Alpine Passes has no teaser shots yet: these are review renders from orqwa-worlds alpenbrevet/reviews/.
+import gotthardHospental from '../assets/shots/gotthard-hospental-drone.jpg';
+import gotthardTremolaAerial from '../assets/shots/gotthard-tremola-drone.jpg';
+import gotthardTremola from '../assets/shots/gotthard-tremola.jpg';
+import gotthardBedretto from '../assets/shots/gotthard-val-bedretto.jpg';
+import gotthardNufenen from '../assets/shots/gotthard-nufenen-top.jpg';
+import gotthardPass from '../assets/shots/gotthard-pass-top.jpg';
 
 /** The currency of the prices, as Payhip charges them. */
 export const CURRENCY = 'USD';
@@ -66,6 +74,9 @@ export interface World {
   /** The teaser video in public/ (no sound) and its first picture, shown first in the gallery. */
   video?: { src: string; poster: ImageMetadata };
   routes: Route[];
+  /** The real event the routes follow, named only as a fact: linked from the page, which says ORQWA isn't
+   *  affiliated with it. Never in the world's or its routes' names. */
+  event?: { name: string; url: { en: string; de: string } };
   /** The sources the data's terms ask to be named wherever the world is shown, as one sentence. */
   credits: string;
   /** Devices the world was tested on; smooth means full detail ran well. */
@@ -170,7 +181,48 @@ if (planned) {
   Object.assign(brienz, { price: 4.99, payhip: 'PLANNED' });
 }
 
-export const worlds: World[] = [brienz, twann].filter((w) => !w.draft || import.meta.env.DEV);
+// The pass roads round Andermatt that the Alpenbrevet's four 2026 courses ride (orqwa-worlds
+// alpenbrevet/), one route each, easiest first. Named by its passes, not by the event: the text
+// refers to the event as a fact only (alpenbrevet/LICENSING.md, "The event's name"); its name in the
+// world's or routes' names would need the organiser's permission.
+// The pictures, prices and Payhip keys marked PLANNED are placeholders.
+const gotthardRoute = (name: string, id: Exclude<keyof typeof gotthardProfiles, 'source'>, price: number): Route => {
+  const p = gotthardProfiles[id];
+  return { name, km: p.length_km, climb: p.gain_m, start: p.start_m, top: p.top_m, profile: p.profile as [number, number][], price, payhip: 'PLANNED' };
+};
+
+const gotthard: World = {
+  slug: 'swiss-alpine-passes',
+  name: 'Swiss Alpine Passes',
+  region: 'Andermatt · Central Swiss Alps',
+  country: 'CH',
+  blurb: 'Ride the 2026 courses of the Swiss Cycling Alpenbrevet at home, without traffic and in any season. Four routes over the pass roads round Andermatt, true to their gradients, from 64 km over two passes to 268 km over five, the cobbled Tremola included.',
+  event: { name: 'Swiss Cycling Alpenbrevet', url: { en: 'https://alpenbrevet.ch/en/', de: 'https://alpenbrevet.ch/' } },
+  price: 9.99,
+  payhip: 'PLANNED',
+  // The world with all four routes (alpenbrevet.oqx); each route alone is 2.6 to 9.7 GB.
+  size: 10_669_619_484,
+  pics: [
+    { src: gotthardTremolaAerial, alt: 'A hairpin of the Tremola on its stone walls, seen from above' },
+    { src: gotthardTremola, alt: 'Riding the cobbled Tremola, the old Gotthard road, between its walls' },
+    { src: gotthardPass, alt: 'Riding over the Gotthard Pass between bare grey mountains' },
+    { src: gotthardNufenen, alt: 'Riding the last metres to the top of the Nufenen Pass' },
+    { src: gotthardBedretto, alt: 'Riding down the Val Bedretto, forest on the slopes' },
+    { src: gotthardHospental, alt: 'The road through Hospental, the valley to Andermatt behind, seen from above' },
+  ],
+  routes: [
+    gotthardRoute('Ulrichen – Nufenen – Gotthard', 'nufenen-gotthard', 2.99),
+    gotthardRoute('Gotthard – Nufenen – Furka', 'three-passes', 3.99),
+    gotthardRoute('Oberalp – Lukmanier – Nufenen – Furka', 'four-passes', 4.99),
+    gotthardRoute('Susten – Grimsel – Nufenen – Lukmanier – Oberalp', 'five-passes', 5.99),
+  ],
+  credits: 'Built with the help of geodata © swisstopo (modified), the cadastral surveys © Amt für Geoinformation des Kantons Bern, Lisag AG (Canton Uri), Canton Valais and Amministrazione cantonale – Canton Ticino, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.',
+  // Not tested on any device yet.
+  tested: [],
+  draft: true,
+};
+
+export const worlds: World[] = [brienz, gotthard, twann].filter((w) => !w.draft || import.meta.env.DEV);
 
 /** The routes sold one by one; none in a world of one route, where the route is the world. */
 export const singles = (w: World) => (w.routes.length > 1 ? w.routes.filter((r) => r.price) : []);

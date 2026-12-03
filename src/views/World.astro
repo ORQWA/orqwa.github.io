@@ -77,6 +77,7 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
         <section class="world-sub" aria-labelledby="about-h">
           <h2 id="about-h">{T('About This World')}</h2>
           <p class="world-blurb">{T(w.blurb)}</p>
+          {w.event && <p class="world-blurb">{T('More about the event:')} <a class="ext" href={w.event.url[lang]} target="_blank" rel="noopener">{w.event.name}</a></p>}
         </section>
 
         <section class="world-sub" aria-labelledby="routes-h">
@@ -140,6 +141,7 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
     <div class="world-credits">
       <p>{T('A recreation of the real route from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
       <p>{T(w.credits)}</p>
+      {w.event && <p>{T('ORQWA is not affiliated with or endorsed by the {event} or its organiser.').replace('{event}', w.event.name)}</p>}
     </div>
   </div>
 </Base>

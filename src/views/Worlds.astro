@@ -86,7 +86,7 @@ const faq = [
               </div>
               <p class="world-region">{T(w.region)}</p>
               <p class="world-stats">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>{n(totalKm(w), 1)} km</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>{n(totalKm(w), totalKm(w) >= 100 ? 0 : 1)} km</span>
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-8 4 4 8-10M15 5h6v6"/></svg>{T('{m} m up').replace('{m}', n(maxClimb(w)))}</span>
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M6 8h9a3 3 0 0 1 0 6H6"/></svg>{T(w.routes.length === 1 ? '1 route' : '{n} routes').replace('{n}', String(w.routes.length))}</span>
               </p>

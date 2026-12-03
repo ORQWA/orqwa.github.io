@@ -1,6 +1,6 @@
 ---
 // On the home page, after the devices: the app is free, and worlds are optional detailed roads to buy.
-// Shows the featured world large, the free demo world and the way to all worlds.
+// Shows the featured world large, the free demo world, and the way to all worlds as the section's own button.
 import FeaturedWorld from './FeaturedWorld.astro';
 import { t, pageUrl, type Lang } from '../i18n';
 import { worlds } from '../lib/worlds';
@@ -26,10 +26,12 @@ const demo = worlds.find((w) => w.price === 0);
             <span>{T('Try the demo world: {name}').replace('{name}', demo.name)}</span>
           </p>
         )}
-        <div class="home-worlds-actions">
-          {demo && <a class="btn btn-sm" href={pageUrl(lang, 'worlds', `${demo.slug}/`)}>{T('View World')}</a>}
-          <a class="btn btn-sm" href={pageUrl(lang, 'worlds')}>{T('All worlds')}</a>
-        </div>
+        {demo && <a class="btn btn-sm" href={pageUrl(lang, 'worlds', `${demo.slug}/`)}>{T('View World')}</a>}
+      </div>
+      <div class="home-worlds-all">
+        <a class="btn btn-primary" href={pageUrl(lang, 'worlds')}>
+          {T('All worlds')}
+        </a>
       </div>
     </div>
   </section>

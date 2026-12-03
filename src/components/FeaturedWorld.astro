@@ -17,6 +17,10 @@ const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFrac
 const url = pageUrl(lang, 'worlds', `${w.slug}/`);
 const H = level === 3 ? 'h3' : 'h2';
 
+// The picture cycles through the world's first pictures (src/scripts/slides.ts); without scripts, or
+// with reduced motion, the first one stays. Only the first loads with the page.
+const slides = w.pics.slice(0, 5);
+
 // A flat route is drawn on at least 400 m of height, so a lake shore doesn't look like a pass.
 const climb = w.routes.reduce((a, r) => (r.climb > a.climb ? r : a));
 const trace = (() => {
@@ -27,8 +31,17 @@ const trace = (() => {
 })();
 ---
 <article class="feature" aria-labelledby="feat-h">
-  <div class="feature-pic">
-    <Image src={w.pics[0].src} alt={T(w.pics[0].alt)} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1180px) 100vw, 1100px" loading={eager ? 'eager' : 'lazy'} />
+  <div class="feature-pic" data-slides>
+    {slides.map((p, i) => (
+      <Image src={p.src} alt={i === 0 ? T(p.alt) : ''} class={i === 0 ? 'on' : undefined} aria-hidden={i === 0 ? undefined : 'true'}
+        widths={[640, 960, 1280, 1600]} sizes="(max-width: 1180px) 100vw, 1100px" loading={i === 0 && eager ? 'eager' : 'lazy'} />
+    ))}
+    {slides.length > 1 && (
+      <button type="button" class="slides-pause" aria-pressed="false" aria-label={T('Pause the pictures')} data-label-pause={T('Pause the pictures')} data-label-play={T('Play the pictures')} hidden>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      </button>
+    )}
     {trace && <svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="trace-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EB0FF" stop-opacity=".28" /><stop offset="1" stop-color="#2EB0FF" stop-opacity="0" /></linearGradient></defs>
       <path d={`${trace}L1000 100L0 100Z`} fill="url(#trace-fill)" /><path class="trace-ln" d={trace} />

@@ -940,7 +940,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .home-worlds h2 em { font-style: normal; color: var(--accent-hi); } /* as the hero's "Watts" */
 .home-worlds-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 16px; padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
 .home-worlds-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.home-worlds-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-worlds-all { display: flex; justify-content: center; margin-top: 28px; }
 
 /* Worlds page: the promises, the featured world with its climb traced across the picture, the world
    cards, how buying works and the questions. Checkout itself happens on Payhip. */
@@ -968,6 +968,15 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .feature { border: 1px solid rgba(46, 176, 255, .35); border-radius: var(--r); overflow: hidden; background: var(--deep); }
 .feature-pic { position: relative; aspect-ratio: 21 / 9; }
 .feature-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The banner's pictures fade into one another; the shown one is .on. */
+.feature-pic[data-slides] img { opacity: 0; transition: opacity 1.4s ease; }
+.feature-pic[data-slides] img.on { opacity: 1; }
+.slides-pause { position: absolute; right: 14px; top: 14px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--text); background: rgba(7, 11, 18, .72); border: 1px solid rgba(242, 244, 247, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: .75; transition: opacity .2s; }
+.slides-pause:hover, .slides-pause:focus-visible { opacity: 1; }
+.slides-pause svg { width: 16px; height: 16px; fill: currentColor; }
+.slides-pause .i-play, .slides-pause[aria-pressed="true"] .i-pause { display: none; }
+.slides-pause[aria-pressed="true"] .i-play { display: block; }
+@media (prefers-reduced-motion: reduce) { .feature-pic[data-slides] img { transition: none; } }
 .feature-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 11, 18, .6), rgba(7, 11, 18, 0) 36%, rgba(7, 11, 18, 0) 45%, rgba(7, 11, 18, .55) 66%, rgba(11, 19, 32, .97)); }
 .trace { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; z-index: 1; }
 .trace-ln { fill: none; stroke: var(--accent-hi); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(46, 176, 255, .6)); }
@@ -1021,6 +1030,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world:hover .world-pic img { transform: scale(1.04); }
 .world-body { display: grid; gap: 4px; padding: 18px 20px 16px; flex: 1; align-content: start; }
 .world-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.world-top .way-tag { margin-block: -6px; } /* the tag doesn't make its card's title row taller than one without */
 .world h3 { font-size: 1.35rem; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.2; }
 .world h3 a { color: var(--text); text-decoration: none; }
 .world h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
