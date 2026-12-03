@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import BuyButton from '../components/BuyButton.astro';
 import Profile from '../components/Profile.astro';
-import { t, pageUrl, dateLocale, type Lang } from '../i18n';
+import { t, pageUrl, asset, dateLocale, type Lang } from '../i18n';
 import { mb } from '../lib/assets';
 import { CURRENCY, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
 
@@ -28,6 +28,8 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
   ...p,
   large: (await getImage({ src: p.src, width: Math.min(1280, p.src.width), format: 'webp' })).src,
 })));
+// The teaser comes first in the gallery: its still until it is played, and nothing loads before that.
+const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, format: 'webp' })).src;
 ---
 <Base lang={lang} page="worlds" sub={`${w.slug}/`} title={`${w.name} · ${T('Worlds · ORQWA')}`}
   description={T(w.blurb)}>
@@ -47,12 +49,24 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
       <div class="world-main">
         <div class="gallery">
           <div class="gallery-main">
-            <Image id="gallery-main" src={pics[0].src} alt={T(pics[0].alt)} widths={[640, 960, 1280]} sizes="(max-width: 1000px) 100vw, 760px" loading="eager" />
+            {w.video && <>
+              <video id="gallery-video" src={asset(w.video.src)} poster={poster} preload="none" muted playsinline controls aria-label={T('Teaser video')}></video>
+              <button type="button" class="play" id="gallery-play" aria-label={T('Play the teaser video')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+              </button>
+            </>}
+            <Image id="gallery-main" src={pics[0].src} alt={T(pics[0].alt)} widths={[640, 960, 1280]} sizes="(max-width: 1000px) 100vw, 760px" loading="eager" hidden={!!w.video} />
           </div>
-          {pics.length > 1 && (
+          {(pics.length > 1 || w.video) && (
             <div class="thumbs">
+              {w.video && (
+                <button type="button" class="thumb-video" data-video aria-current="true" aria-label={T('Teaser video')}>
+                  <Image src={w.video.poster} alt="" widths={[240, 360]} sizes="180px" />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                </button>
+              )}
               {pics.map((p, i) => (
-                <button type="button" data-large={p.large} data-alt={T(p.alt)} aria-current={i === 0 ? 'true' : 'false'} aria-label={T(p.alt)}>
+                <button type="button" data-large={p.large} data-alt={T(p.alt)} aria-current={i === 0 && !w.video ? 'true' : 'false'} aria-label={T(p.alt)}>
                   <Image src={p.src} alt="" widths={[240, 360]} sizes="180px" />
                 </button>
               ))}
@@ -63,10 +77,6 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
         <section class="world-sub" aria-labelledby="about-h">
           <h2 id="about-h">{T('About This World')}</h2>
           <p class="world-blurb">{T(w.blurb)}</p>
-          <div class="world-note">
-            <p>{T('A recreation of the real route from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
-            <p>{T(w.credits)}</p>
-          </div>
         </section>
 
         <section class="world-sub" aria-labelledby="routes-h">
@@ -126,6 +136,10 @@ const pics = await Promise.all(w.pics.map(async (p) => ({
           <dt>{T('Download')}</dt><dd>{size}</dd>
         </dl>
       </aside>
+    </div>
+    <div class="world-credits">
+      <p>{T('A recreation of the real route from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
+      <p>{T(w.credits)}</p>
     </div>
   </div>
 </Base>

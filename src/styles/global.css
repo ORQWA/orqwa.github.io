@@ -1088,8 +1088,14 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
 .world-main { display: grid; gap: 40px; min-width: 0; }
 .gallery { display: grid; gap: 12px; }
-.gallery-main { aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--deep); }
-.gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-main { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--deep); }
+.gallery-main :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* The teaser's play button: large and centred on its still, gone while it plays. */
+.gallery-main .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--on-accent); background: var(--accent-hi); border: 0; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); transition: transform .2s, background-color .2s; }
+.gallery-main .play:hover { background: #5CC2FF; transform: translate(-50%, -50%) scale(1.06); }
+.gallery-main .play svg { width: 30px; height: 30px; margin-left: 4px; fill: currentColor; }
+.thumbs .thumb-video { position: relative; }
+.thumbs .thumb-video svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; padding: 7px 6px 7px 8px; border-radius: 50%; fill: var(--on-accent); background: var(--accent-hi); }
 .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .thumbs button { padding: 0; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--deep); cursor: pointer; opacity: .6; transition: opacity .2s, border-color .2s; }
 .thumbs button:hover { opacity: .9; }
@@ -1098,8 +1104,9 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-sub { display: grid; gap: 14px; padding-block: 0; }
 .world-sub > h2 { font-size: 1.5rem; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.2; }
 .world-blurb { color: var(--muted); max-width: 65ch; }
-.world-note { display: grid; gap: 8px; font-size: 15px; color: var(--muted); max-width: 65ch; padding-left: 14px; border-left: 2px solid var(--line); }
-/* The data's terms ask for a visible source note wherever the world's pictures are shown. */
+/* At the end of the page, small and light: how true to life the world is, and the source note its
+   data's terms ask for wherever the world's pictures are shown. */
+.world-credits { display: grid; gap: 4px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--muted); opacity: .8; }
 .route-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; width: fit-content; max-width: 100%; background: var(--panel); }
 .route-tabs button { font: 500 15px var(--f-sans); color: var(--muted); background: none; border: 0; border-radius: 8px; min-height: 38px; padding: 0 14px; cursor: pointer; }
 .route-tabs button:hover { color: var(--text); }

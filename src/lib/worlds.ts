@@ -9,9 +9,11 @@ import firstCourse from './first-course.json';
 import brienzProfile from './brienz-profile.json';
 // The worlds' pictures are the teaser shots in orqwa-worlds (<world>/teaser/), in route order.
 import twannVineyards from '../assets/shots/twann-aerial-vineyards.jpg';
+import twannVineyardsRide from '../assets/shots/twann-free-vineyards.jpg';
 import twannRidge from '../assets/shots/twann-free-ridge.jpg';
-import twannSummitDrone from '../assets/shots/twann-drone-summit.jpg';
+import twannSummitAerial from '../assets/shots/twann-aerial-summit.jpg';
 import twannSummit from '../assets/shots/twann-free-summit.jpg';
+import twannTeaser from '../assets/shots/twann-teaser-poster.jpg';
 import brienzOberried from '../assets/shots/brienz-aerial-oberried.jpg';
 import brienzRinggenberg from '../assets/shots/brienz-aerial-ringgenberg.jpg';
 import brienzNiederried from '../assets/shots/brienz-free-niederried.jpg';
@@ -19,6 +21,10 @@ import brienzShore from '../assets/shots/brienz-drone-lakeshore.jpg';
 import brienzEbligen from '../assets/shots/brienz-free-ebligen.jpg';
 import brienzArrival from '../assets/shots/brienz-free-brienz.jpg';
 import brienzAerial from '../assets/shots/brienz-aerial-brienz.jpg';
+import brienzTunnels from '../assets/shots/brienz-drone-tunnels.jpg';
+import brienzViaduct from '../assets/shots/brienz-drone-viaduct.jpg';
+import brienzViaductRide from '../assets/shots/brienz-free-viaduct.jpg';
+import brienzTeaser from '../assets/shots/brienz-teaser-poster.jpg';
 
 /** The currency of the prices, as Payhip charges them. */
 export const CURRENCY = 'USD';
@@ -57,6 +63,8 @@ export interface World {
   /** In bytes. */
   size: number;
   pics: Pic[];
+  /** The teaser video in public/ (no sound) and its first picture, shown first in the gallery. */
+  video?: { src: string; poster: ImageMetadata };
   routes: Route[];
   /** The sources the data's terms ask to be named wherever the world is shown, as one sentence. */
   credits: string;
@@ -87,11 +95,15 @@ const brienz: World = {
   price: 3.49,
   payhip: 'S1Hf3',
   size: 957_923_025,
+  video: { src: 'media/worlds/lake-brienz-teaser.mp4', poster: brienzTeaser },
   pics: [
     { src: brienzOberried, alt: 'Lake Brienz from above, with Oberried on the shore and the road along the lake' },
+    { src: brienzTunnels, alt: 'The road beside the railway and its tunnels, seen from above' },
     { src: brienzRinggenberg, alt: 'The roofs of Ringgenberg above the lake, the valley to Brienz behind' },
+    { src: brienzViaduct, alt: 'The road through a village beside the railway viaduct, seen from above' },
     { src: brienzNiederried, alt: 'Riding below a rock wall above the lake, near Niederried' },
     { src: brienzShore, alt: 'The road between the forest and the water, seen from above' },
+    { src: brienzViaductRide, alt: 'The railway viaduct above the lake shore and the road below it' },
     { src: brienzEbligen, alt: 'Riding beside the lake under the trees at Ebligen' },
     { src: brienzArrival, alt: 'Riding the last straight into Brienz, the lake on the right' },
     { src: brienzAerial, alt: 'Meadows and forest above the lake, the mountains of the Bernese Oberland behind' },
@@ -118,10 +130,12 @@ const twann: World = {
   price: 0,
   download: SAMPLE_WORLD.url,
   size: SAMPLE_WORLD.size,
+  video: { src: 'media/worlds/twann-chasseral-teaser.mp4', poster: twannTeaser },
   pics: [
     { src: twannVineyards, alt: 'Twann and its vineyards on the shore of Lake Biel, seen from above' },
+    { src: twannVineyardsRide, alt: 'Riding up through the vineyards above Twann, the village and the lake below' },
     { src: twannRidge, alt: 'Riding the open ridge, with the Seeland and its lakes far below' },
-    { src: twannSummitDrone, alt: 'The road up the last grassy ridge to the Chasseral tower, seen from above' },
+    { src: twannSummitAerial, alt: 'The road winding up the last grassy ridge to the Chasseral tower, seen from above' },
     { src: twannSummit, alt: 'Riding the last metres to the Chasseral transmitter tower' },
   ],
   routes: [{

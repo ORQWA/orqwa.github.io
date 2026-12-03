@@ -260,7 +260,6 @@
  "Buy me a coffee": "Kaffee spendieren",
  "Coming soon": "Bald verfügbar",
  "Get the sample world": "Beispielwelt holen",
- "Riding past the Chasseral transmitter tower in the sample world": "Fahrt am Sendeturm auf dem Chasseral vorbei, in der Beispielwelt",
  "Free Ways to Help": "Kostenlos helfen",
  "Star on GitHub": "Stern auf GitHub",
  "More stars help other riders find ORQWA.": "Mehr Sterne helfen anderen, ORQWA zu finden.",
@@ -386,7 +385,6 @@
  "Meadows and forest above the lake, the mountains of the Bernese Oberland behind": "Wiesen und Wald über dem See, dahinter die Berge des Berner Oberlands",
  "Twann and its vineyards on the shore of Lake Biel, seen from above": "Twann und seine Reben am Ufer des Bielersees, von oben",
  "Riding the open ridge, with the Seeland and its lakes far below": "Fahrt über den offenen Grat, tief unten das Seeland und seine Seen",
- "The road up the last grassy ridge to the Chasseral tower, seen from above": "Die Strasse über den letzten Grasrücken zum Chasseral-Turm, von oben",
  "Riding the last metres to the Chasseral transmitter tower": "Die letzten Meter zum Sendeturm auf dem Chasseral",
  "Impressions of the Free App": "Eindrücke aus der kostenlosen App",
  "More devices to come. Detailed worlds need good graphics, so check your device first.": "Weitere Geräte folgen. Detaillierte Welten brauchen gute Grafik, prüf also zuerst dein Gerät.",
@@ -397,5 +395,13 @@
  "Built with the help of geodata © swisstopo (modified), Amtliche Vermessung © Amt für Geoinformation des Kantons Bern, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.": "Gebaut mit Hilfe von Geodaten © swisstopo (bearbeitet), Amtliche Vermessung © Amt für Geoinformation des Kantons Bern, dem Eidg. Gebäude- und Wohnungsregister des Bundesamts für Statistik sowie CC0-Materialien von ambientCG und Poly Haven.",
  "{n} GB memory": "{n} GB Arbeitsspeicher",
  "Can I ride freely on the roads in the world?": "Kann ich in der Welt frei auf allen Strassen fahren?",
- "No. Like any GPX route, a world's routes are ridden along a predefined line.": "Nein. Wie jede GPX-Route fährst du die Routen einer Welt entlang einer festgelegten Linie."
+ "No. Like any GPX route, a world's routes are ridden along a predefined line.": "Nein. Wie jede GPX-Route fährst du die Routen einer Welt entlang einer festgelegten Linie.",
+ "Riding up to the Chasseral transmitter tower in the sample world": "Fahrt hinauf zum Sendeturm auf dem Chasseral, in der Beispielwelt",
+ "The road beside the railway and its tunnels, seen from above": "Die Strasse neben der Bahn und ihren Tunneln, von oben",
+ "The road through a village beside the railway viaduct, seen from above": "Die Strasse durch ein Dorf neben dem Bahnviadukt, von oben",
+ "The railway viaduct above the lake shore and the road below it": "Das Bahnviadukt über dem Seeufer und die Strasse darunter",
+ "Riding up through the vineyards above Twann, the village and the lake below": "Fahrt durch die Reben oberhalb von Twann, unten das Dorf und der See",
+ "The road winding up the last grassy ridge to the Chasseral tower, seen from above": "Die Strasse windet sich über den letzten Grasrücken zum Chasseral-Turm hinauf, von oben",
+ "Teaser video": "Teaser-Video",
+ "Play the teaser video": "Teaser-Video abspielen"
 }
