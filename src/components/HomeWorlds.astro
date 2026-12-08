@@ -15,8 +15,8 @@ const demo = worlds.find((w) => w.price === 0);
   <section class="home-worlds" id="worlds" aria-labelledby="worlds-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="worlds-h" set:html={T('<em>Optional</em> Premium Worlds')} />
-        <p class="lede">{T('Everything in ORQWA stays free. If you want more, buy a detailed world to ride and help keep the app going.')}</p>
+        <h2 id="worlds-h" set:html={T('<em>Premium</em> Worlds')} />
+        <p class="lede">{T('Everything in ORQWA stays free, and worlds are optional. Buying one gets you detailed roads to ride and helps keep the app going.')}</p>
       </div>
       <FeaturedWorld lang={lang} world={featured} level={3} compact />
       <div class="home-worlds-foot">

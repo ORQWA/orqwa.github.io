@@ -23,22 +23,23 @@ const countries = [...new Set(worlds.map((w) => w.country))]
   .sort((a, b) => a.name.localeCompare(b.name, lang));
 
 const faq = [
-  ['Can I ride a world on all my devices?', 'Yes, a world you buy is yours to use on all your own devices, with no activation and no device limit. Detailed worlds need a capable graphics chip, though, and may run poorly on older or low-end devices. Each world lists the devices it was tested on, so check that list before you buy.'],
-  ['Does ORQWA check my purchase online?', "No. ORQWA contacts nothing for a world. It only checks the file's signature, on your device, to make sure the world is ours and intact."],
+  ['What are worlds?', 'Worlds are an optional add-on to the standard app: real regions built in detail, with one or more routes each. Twann – Chasseral is free, so you can try one before you buy.'],
+  ['Can I ride a world on all my devices?', 'Yes, with the same licence key and no limit on the number of devices. Detailed worlds need a capable graphics chip, though, and may run poorly on older devices.'],
+  ['Will the worlds run on my device?', 'Try the free Twann – Chasseral first. Larger worlds need more memory and graphics power, and a tablet may not manage them; if one runs poorly, ride it on a computer. Each world lists the memory it needs and the devices it was tested on.'],
+  ['Does ORQWA check my purchase online?', "No. A world you buy opens with the licence key that comes with it, and ORQWA checks the key and the file's signature on your device. It contacts no server."],
   ['Can I buy single routes?', 'In a world with several routes, yes. Buy only the routes you want, or the complete world with all its routes for less. A world with one route is sold as a whole.'],
-  ['Can I ride world routes in a group ride?', 'Not yet. For now, you ride world routes on your own. For group rides, use any route you import as a GPX file.'],
+  ['Can I ride world routes in a group ride?', 'Yes, as long as every rider in the group has bought the route, on its own or with its world.'],
   ['Can I ride freely on the roads in the world?', "No. Like any GPX route, a world's routes are ridden along a predefined line."],
   ['How true to life are the worlds?', 'The road, its gradients and the landscape come from official geodata. Buildings, trees and roadside details are recreated from it, so they resemble the place without matching it exactly.'],
   ['What happens when a world gets an update?', "We'll email you when a world gets an update. The download link in your receipt always gives you the latest version, and updates are free."],
-  ['Can I share a world?', 'Please play fair, like we do. Keep your worlds to yourself, and point friends to this page instead.'],
 ];
 ---
 <Base lang={lang} page="worlds" title={T('Worlds · ORQWA')}
-  description={T('Detailed 3D roads for ORQWA, the free indoor cycling app. Buy a world once and ride it on all your devices, offline, with no account and no activation.')}>
+  description={T('Detailed 3D roads for ORQWA, the free indoor cycling app. Buy a world once and ride it offline on all your devices, without an account.')}>
   <div class="wrap store page-end">
     <div class="sec-head">
       <h1>{T('Worlds')}</h1>
-      <p class="lede">{T('Detailed roads with every bend and gradient. Buy a world once and ride it on all your devices, offline.')}</p>
+      <p class="lede">{T('Real roads built in detail, with their bends and gradients. Buy a world once and ride it offline on all your devices.')}</p>
     </div>
 
     <div class="features promises">
@@ -49,8 +50,8 @@ const faq = [
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 13.5-5.8M16 16l5 5M21 16l-5 5"/></svg>
-        <h2 class="h3">{T('No Account, No Activation')}</h2>
-        <p>{T("ORQWA checks the world's signature on your device and never contacts a server.")}</p>
+        <h2 class="h3">{T('No Account, Checked Offline')}</h2>
+        <p>{T('Each world is verified and checked offline, right on your device.')}</p>
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-7 4 4 3-5 6 8z"/><circle cx="17" cy="6" r="2"/></svg>
@@ -92,8 +93,10 @@ const faq = [
               </p>
             </div>
             <div class="world-foot">
-              <Price lang={lang} world={w} />
-              <BuyButton lang={lang} world={w} small />
+              {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : <>
+                <Price lang={lang} world={w} />
+                <BuyButton lang={lang} world={w} small />
+              </>}
             </div>
           </li>
         ))}
@@ -112,16 +115,16 @@ const faq = [
     <section class="buying" aria-labelledby="buy-h">
       <div class="buying-side">
         <h2 id="buy-h">{T('How Buying Works')}</h2>
-        <p>{T("You pay on Payhip, get the file and import it in ORQWA. It takes a couple of minutes, and you don't need an account.")}</p>
+        <p>{T("You buy on Payhip, download the world with its licence key and import it in ORQWA. It takes a couple of minutes, and you don't need an account.")}</p>
         <div class="payhip-note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <p set:html={T('Payment, VAT and receipts are handled by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>. Your card details never reach this website.')} />
+          <p set:html={T('<a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a> handles the payment, the VAT and your receipt, so your card details never reach this website.')} />
         </div>
       </div>
       <ol class="buy-steps">
         <li><h3 class="h3">{T('Buy on Payhip')}</h3><p>{T('Pay by card or PayPal. Payhip asks only for your email address, for the receipt.')}</p></li>
-        <li><h3 class="h3">{T('Download the World')}</h3><p>{T('The download link is on the receipt page and in the email. Keep the downloaded file, since the link allows only a few downloads.')}</p></li>
-        <li><h3 class="h3">{T('Import It in ORQWA')}</h3><p set:html={T('Open <b>Courses</b>, press <b>Import</b> and choose the downloaded file. Copy the same file to your other devices.')} /></li>
+        <li><h3 class="h3">{T('Download the World')}</h3><p>{T('The download link and your licence key are on the receipt page and in the email. Keep the downloaded file, since the link allows only a few downloads.')}</p></li>
+        <li><h3 class="h3">{T('Import It in ORQWA')}</h3><p set:html={T("Open <b>Courses</b>, press <b>Import</b> and choose the downloaded file, then enter your licence key on the world's page. On your other devices, import the same file and enter the same key.")} /></li>
       </ol>
     </section>
 

@@ -54,5 +54,5 @@ export const formatStars = (n: number) =>
  *  stay the same for every version; see "The sample world" in the README. */
 export const SAMPLE_WORLD = {
   url: 'https://github.com/ORQWA/orqwa.github.io/releases/download/sample-world/twann-chasseral.oqx',
-  size: 873039129,
+  size: 637102214,
 } as const;

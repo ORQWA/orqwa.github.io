@@ -3,9 +3,10 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import BuyButton from '../components/BuyButton.astro';
 import Profile from '../components/Profile.astro';
+import RouteLine from '../components/RouteLine.astro';
 import { t, pageUrl, asset, dateLocale, type Lang } from '../i18n';
 import { mb } from '../lib/assets';
-import { CURRENCY, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
+import { CURRENCY, PRESETS, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
 
 interface Props { lang: Lang; world: World }
 const { lang, world: w } = Astro.props;
@@ -15,12 +16,13 @@ const size = w.size >= 1024 ** 3 ? `${n(w.size / 1024 ** 3, 1)} GB` : `${mb(w.si
 const several = w.routes.length > 1;
 // In a world of several routes, the box offers the complete world or each route, with one Buy button
 // that follows the choice (src/scripts/worlds.ts); it starts on the complete world. Choosing a route
-// also shows it in the Routes section.
+// also shows it in the Routes section. A world coming soon has none of it.
 const saves = saving(w);
-const options = singles(w).length ? [
+const options = !w.soon && singles(w).length ? [
   { name: T('Complete World'), price: w.price, payhip: w.payhip, route: undefined, tab: undefined,
+    incl: T('All {n} routes included').replace('{n}', String(w.routes.length)),
     save: saves > 0 ? T('Save {price}').replace('{price}', `${CURRENCY} ${money(saves)}`) : '' },
-  ...singles(w).map((r) => ({ name: T(r.name), price: r.price!, payhip: r.payhip, route: r.name, tab: `route-tab-${w.routes.indexOf(r)}`, save: '' })),
+  ...singles(w).map((r) => ({ name: T(r.name), price: r.price!, payhip: r.payhip, route: r.name, tab: `route-tab-${w.routes.indexOf(r)}`, incl: '', save: '' })),
 ] : [];
 
 // Each thumbnail swaps the large picture (src/scripts/worlds.ts), so it carries the large version.
@@ -42,7 +44,7 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
         <h1>{w.name}</h1>
         <p class="lede">{T(w.region)}</p>
       </div>
-      {w.featured ? <span class="way-tag new">{T('New')}</span> : w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
+      {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : w.featured ? <span class="way-tag new">{T('New')}</span> : w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
     </div>
 
     <div class="world-grid">
@@ -93,7 +95,10 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
                 <span class="label">{T('Distance')}</span><span class="label">{T('Climbing')}</span>
                 <span class="v">{n(r.km, 1)}<small>km</small></span><span class="v">{n(r.climb)}<small>m</small></span>
               </div>
-              {r.profile?.length && <Profile lang={lang} route={r} id={`profile-${i}`} />}
+              <div class="route-figs">
+                {r.line?.length && <RouteLine lang={lang} route={r} label={`${T('Map of the route')}: ${T(r.name)}`} />}
+                {r.profile?.length && <Profile lang={lang} route={r} id={`profile-${i}`} />}
+              </div>
             </div>
           ))}
         </section>
@@ -106,40 +111,56 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
             {options.map((o, i) => (
               <label class="buy-opt">
                 <input type="radio" name="buy" checked={i === 0} data-href={o.payhip ? payhipUrl(o.payhip) : '#'} data-route={o.route} data-tab={o.tab}>
-                <span class="buy-opt-name">{o.name}{o.save && <small class="save">{o.save}</small>}</span>
+                <span class="buy-opt-name">{o.name}{o.incl && <small class="incl">{o.incl}</small>}{o.save && <small class="save">{o.save}</small>}</span>
                 <span class="price"><small>{CURRENCY}</small>{money(o.price)}</span>
               </label>
             ))}
           </fieldset>
-        ) : w.price > 0 && <span class="price"><small>{CURRENCY}</small>{money(w.price)}</span>}
-        <BuyButton lang={lang} world={w} primary id="buy-main" />
-        {w.price > 0 && <p class="via" set:html={T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')} />}
-        {w.tested.length > 0 && (
-          <div class="tested">
-            <span class="tested-head">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
-              {T('Tested on')}
-            </span>
-            <ul>{w.tested.map((d) => (
-              <li>
-                <span class="tested-device">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></span>
-                <span class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</span>
-              </li>
-            ))}</ul>
-            <p>{T('More devices to come. Detailed worlds need good graphics, so check your device first.')}</p>
-          </div>
-        )}
-        <ul class="checks">
-          {['<b>All your devices</b>, no device limit', '<b>No account</b> and no activation', '<b>Rides offline</b>, for good', '<b>Free updates</b> to this world']
-            .map((c) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span set:html={T(c)} /></li>)}
-        </ul>
+        ) : w.soon ? <span class="price">{T('Coming soon')}</span>
+          : w.price > 0 && <span class="price"><small>{CURRENCY}</small>{money(w.price)}</span>}
+        {!w.soon && <BuyButton lang={lang} world={w} primary id="buy-main" />}
+        {!w.soon && w.price > 0 && <p class="via" set:html={T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')} />}
         <dl class="spec">
           <dt>{T('Download')}</dt><dd>{size}</dd>
         </dl>
       </aside>
+      {/* Last on the page, closed: below the routes beside the buy box, and below the buy box on a
+          phone. Closed, it still names the memory a world needs, from its lightest preset to Ultra;
+          open, the memory and the tested devices' frame rates at each preset. */}
+      {(w.tested.length > 0 || w.memory) && (
+        <details class="tested">
+          <summary>
+            <span class="tested-head">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
+              {T('System requirements and tested devices')}
+            </span>
+            {w.memory && <span class="tested-gist">{T('{n} GB memory').replace('{n}', `${w.memory[0]}–${w.memory[3]}`)}</span>}
+          </summary>
+          <div class="tested-body">
+            <div class="reqs-wrap">
+              <table class="reqs">
+                <thead><tr><th scope="col">{T('Quality')}</th>{PRESETS.map((p) => <th scope="col">{T(p)}</th>)}</tr></thead>
+                <tbody>
+                  {w.memory && <tr><th scope="row">{T('Memory needed')}</th>{w.memory.map((m) => <td>{m} GB</td>)}</tr>}
+                  {w.tested.length > 0 && <tr class="reqs-group"><th scope="rowgroup" colspan="5">{T('Tested on')}</th></tr>}
+                  {w.tested.map((d) => (
+                    <tr>
+                      <th scope="row">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></th>
+                      {d.fps ? d.fps.map((f) => <td>{f} fps</td>)
+                        : <td colspan="4" class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {w.tested.some((d) => d.fps) && <p>{T('Frame rates are averages over whole rides of every route.')}</p>}
+            <p>{T('More devices will follow as we test them.')}</p>
+          </div>
+        </details>
+      )}
     </div>
     <div class="world-credits">
-      <p>{T('A recreation of the real route from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
+      <p>{T('The route is recreated from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
       <p>{T(w.credits)}</p>
       {w.event && <p>{T('ORQWA is not affiliated with or endorsed by the {event} or its organiser.').replace('{event}', w.event.name)}</p>}
     </div>

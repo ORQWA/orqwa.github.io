@@ -6,39 +6,61 @@ import type { ImageMetadata } from 'astro';
 import { SAMPLE_WORLD } from './assets';
 import twannProfile from './twann-profile.json';
 import firstCourse from './first-course.json';
-import brienzProfile from './brienz-profile.json';
-// The worlds' pictures are the teaser shots in orqwa-worlds (<world>/teaser/), in route order.
+import brienzProfiles from './brienz-profiles.json';
+// The worlds' pictures are teaser shots in orqwa-worlds (worlds/<world>/teaser/), the best of them
+// where a world has many, in route order after the first.
 import twannVineyards from '../assets/shots/twann-aerial-vineyards.jpg';
 import twannVineyardsRide from '../assets/shots/twann-free-vineyards.jpg';
 import twannRidge from '../assets/shots/twann-free-ridge.jpg';
 import twannSummitAerial from '../assets/shots/twann-aerial-summit.jpg';
 import twannSummit from '../assets/shots/twann-free-summit.jpg';
 import twannTeaser from '../assets/shots/twann-teaser-poster.jpg';
-import brienzOberried from '../assets/shots/brienz-aerial-oberried.jpg';
-import brienzRinggenberg from '../assets/shots/brienz-aerial-ringgenberg.jpg';
-import brienzNiederried from '../assets/shots/brienz-free-niederried.jpg';
-import brienzShore from '../assets/shots/brienz-drone-lakeshore.jpg';
-import brienzEbligen from '../assets/shots/brienz-free-ebligen.jpg';
-import brienzArrival from '../assets/shots/brienz-free-brienz.jpg';
 import brienzAerial from '../assets/shots/brienz-aerial-brienz.jpg';
-import brienzTunnels from '../assets/shots/brienz-drone-tunnels.jpg';
-import brienzViaduct from '../assets/shots/brienz-drone-viaduct.jpg';
-import brienzViaductRide from '../assets/shots/brienz-free-viaduct.jpg';
+import brienzNiederried from '../assets/shots/brienz-drone-niederried.jpg';
+import brienzNiederriedRide from '../assets/shots/brienz-ride-niederried.jpg';
+import brienzGiessbach from '../assets/shots/brienz-aerial-giessbach.jpg';
+import brienzSouthShore from '../assets/shots/brienz-free-south-shore.jpg';
+import brienzIseltwald from '../assets/shots/brienz-aerial-iseltwald.jpg';
+import brienzIseltwaldRide from '../assets/shots/brienz-ride-iseltwald.jpg';
+import brienzLuetschine from '../assets/shots/brienz-drone-luetschine.jpg';
+import brienzGrindelwald from '../assets/shots/brienz-aerial-grindelwald.jpg';
+import brienzScheideggUp from '../assets/shots/brienz-aerial-scheidegg-grindelwald.jpg';
+import brienzWetterhorn from '../assets/shots/brienz-free-wetterhorn.jpg';
+import brienzScheidegg from '../assets/shots/brienz-ride-grosse-scheidegg.jpg';
+import brienzScheideggDown from '../assets/shots/brienz-aerial-scheidegg-meiringen.jpg';
+import brienzRosenlaui from '../assets/shots/brienz-drone-rosenlaui.jpg';
 import brienzTeaser from '../assets/shots/brienz-teaser-poster.jpg';
 import gotthardProfiles from './gotthard-profiles.json';
-// Swiss Alpine Passes has no teaser shots yet: these are review renders from orqwa-worlds alpenbrevet/reviews/.
-import gotthardHospental from '../assets/shots/gotthard-hospental-drone.jpg';
-import gotthardTremolaAerial from '../assets/shots/gotthard-tremola-drone.jpg';
-import gotthardTremola from '../assets/shots/gotthard-tremola.jpg';
-import gotthardBedretto from '../assets/shots/gotthard-val-bedretto.jpg';
-import gotthardNufenen from '../assets/shots/gotthard-nufenen-top.jpg';
-import gotthardPass from '../assets/shots/gotthard-pass-top.jpg';
+// Swiss Alpine Passes' shots, rendered in native ORQWA at Ultra (its README.md, Teaser pictures).
+import alpineGletsch from '../assets/shots/alpine-ride-gletsch.jpg';
+import alpineTremolaAerial from '../assets/shots/alpine-drone-tremola.jpg';
+import alpineSchoellenen from '../assets/shots/alpine-ride-schoellenen.jpg';
+import alpineGrimsel from '../assets/shots/alpine-ride-grimsel-lake.jpg';
+import alpineFurka from '../assets/shots/alpine-ride-furka-belvedere.jpg';
+import alpineNufenen from '../assets/shots/alpine-ride-nufenen-descent.jpg';
+import alpineBedretto from '../assets/shots/alpine-ride-bedretto.jpg';
+import alpineAirolo from '../assets/shots/alpine-ride-airolo-valley.jpg';
+import alpineTremola from '../assets/shots/alpine-ride-tremola.jpg';
+import alpineGotthard from '../assets/shots/alpine-ride-gotthard-lakes.jpg';
+import alpineLukmanier from '../assets/shots/alpine-ride-lukmanier.jpg';
+import alpineLukmanierGallery from '../assets/shots/alpine-ride-lukmanier-gallery.jpg';
+import alpineDisentis from '../assets/shots/alpine-ride-disentis.jpg';
+import alpineOberalp from '../assets/shots/alpine-ride-oberalp-lake.jpg';
+// The maps, last in each gallery, are the world files' preview.png (their card in ORQWA's library):
+// every route drawn on the terrain. Twann – Chasseral from the free .oqx file, Lake Brienz and Swiss
+// Alpine Passes from their builds in orqwa-worlds (worlds/<world>/build/world/).
+import brienzMap from '../assets/maps/lake-brienz.png';
+import twannMap from '../assets/maps/twann-chasseral.png';
+import gotthardMap from '../assets/maps/swiss-alpine-passes.png';
+import routeLines from './route-lines.json';
 
 /** The currency of the prices, as Payhip charges them. */
 export const CURRENCY = 'USD';
 /** A price as the page shows it: whole amounts without cents (9), others with both digits (3.49). */
 export const money = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
 export const payhipUrl = (key: string) => `https://payhip.com/b/${key}`;
+/** ORQWA's graphics presets, lightest first, as its settings name them. */
+export const PRESETS = ['Low', 'Medium', 'High', 'Ultra'] as const;
 
 export interface Pic { src: ImageMetadata; alt: string }
 export interface Route {
@@ -51,9 +73,20 @@ export interface Route {
   top: number;
   /** The elevation along the route, as [km, m]. */
   profile?: [number, number][];
+  /** The route seen from above, as [east, north] in metres. */
+  line?: [number, number][];
   /** The route on its own, in a world of several routes: its price in CURRENCY and Payhip product key. */
   price?: number;
   payhip?: string;
+}
+export interface Device {
+  name: string;
+  /** In GB. */
+  memory: number;
+  /** The average frame rate at each of PRESETS over every route of the world ridden end to end,
+   *  as orqwa-worlds measures it (worlds/<world>/memory.md). */
+  fps?: [number, number, number, number];
+  smooth?: boolean;
 }
 export interface World {
   slug: string;
@@ -79,8 +112,14 @@ export interface World {
   event?: { name: string; url: { en: string; de: string } };
   /** The sources the data's terms ask to be named wherever the world is shown, as one sentence. */
   credits: string;
-  /** Devices the world was tested on; smooth means full detail ran well. */
-  tested: { name: string; /** In GB. */ memory: number; smooth: boolean }[];
+  /** Devices the world was tested on: its measured frame rate where there is one, else whether
+   *  full detail ran smoothly. */
+  tested: Device[];
+  /** The most memory ORQWA needs to ride any of the world's routes end to end, at each of PRESETS,
+   *  in GB, as orqwa-worlds measures it (worlds/<world>/memory.md). */
+  memory?: [number, number, number, number];
+  /** Shown with its pictures and routes, but not on sale yet: no price and no Buy. */
+  soon?: boolean;
   /** Shown large at the top of the page. */
   featured?: boolean;
   /** Only shown while developing (npm run dev), never built into the site. */
@@ -91,44 +130,62 @@ export interface World {
 // swisstopo, Canton Bern's cadastral survey and the federal building register, then the CC0 materials.
 const SWISS_CREDITS = 'Built with the help of geodata © swisstopo (modified), Amtliche Vermessung © Amt für Geoinformation des Kantons Bern, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.';
 
-// The devices the worlds were tested on; more to come.
-const TESTED: World['tested'] = [
-  { name: 'Mac (M5 Pro)', memory: 64, smooth: true },
-  { name: 'Samsung Galaxy S25 Ultra', memory: 12, smooth: true },
-];
+// The devices the worlds were tested on; more to come. The Mac's frame rates come from each
+// world's rides in orqwa-worlds (build/memory/<world>-<date>/): all its frames over all its time.
+// They were ridden ten times sped up in a development build, which is slower than a release.
+const MAC = { name: 'Mac (M5 Pro)', memory: 64 };
 
+// A route of a world built in orqwa-worlds, sold on its own too: its figures and elevation from the
+// world's <world>-profiles.json, its line from route-lines.json, both from the build's routes/<id>.json.
+type Profiles = Record<string, string | { length_km: number; gain_m: number; start_m: number; top_m: number; profile: number[][] }>;
+const builtRoute = (profiles: Profiles, id: Exclude<keyof typeof routeLines, 'source'>, name: string, price: number, payhip: string): Route => {
+  const p = profiles[id];
+  if (typeof p !== 'object') throw new Error(`worlds.ts: no profile for the route ${id}`);
+  return { name, km: p.length_km, climb: p.gain_m, start: p.start_m, top: p.top_m, profile: p.profile as [number, number][],
+    line: routeLines[id] as [number, number][], price, payhip };
+};
+
+// Four routes from Interlaken Ost, stretches of one line round the lake and over the Grosse
+// Scheidegg (orqwa-worlds worlds/lake-brienz/), easiest first. The prices are as its Payhip
+// products have them: each step up a route that rides noticeably more, and the world about 60 %
+// of its routes. The blurb is the first paragraph of its teaser.md.
 const brienz: World = {
   slug: 'lake-brienz',
   name: 'Lake Brienz',
-  region: 'Interlaken – Brienz · Bernese Oberland',
+  region: 'Interlaken · Bernese Oberland',
   country: 'CH',
-  blurb: 'Follow the turquoise waters of Lake Brienz, surrounded by the impressive mountains of the Bernese Oberland. Ride through the charming Swiss villages of Interlaken, Ringgenberg, Niederried and Oberried all the way up to Brienz, past traditional wooden chalets and along scenic lakeside roads. With gentle gradients and stunning mountain views, this route is ideal for a relaxed and enjoyable ride.',
-  price: 3.49,
+  blurb: 'Four routes from Interlaken Ost around Lake Brienz in the Bernese Oberland. Ride the north shore to Brienz, loop the lake past the Giessbach Grand Hotel and Iseltwald, or climb over the Grosse Scheidegg below the Wetterhorn to Meiringen.',
+  price: 6.99,
   payhip: 'S1Hf3',
-  size: 957_923_025,
+  // The world with all four routes (lake-brienz.oqx); each route alone is 0.98 to 2.9 GB.
+  size: 3_217_207_430,
   video: { src: 'media/worlds/lake-brienz-teaser.mp4', poster: brienzTeaser },
   pics: [
-    { src: brienzOberried, alt: 'Lake Brienz from above, with Oberried on the shore and the road along the lake' },
-    { src: brienzTunnels, alt: 'The road beside the railway and its tunnels, seen from above' },
-    { src: brienzRinggenberg, alt: 'The roofs of Ringgenberg above the lake, the valley to Brienz behind' },
-    { src: brienzViaduct, alt: 'The road through a village beside the railway viaduct, seen from above' },
-    { src: brienzNiederried, alt: 'Riding below a rock wall above the lake, near Niederried' },
-    { src: brienzShore, alt: 'The road between the forest and the water, seen from above' },
-    { src: brienzViaductRide, alt: 'The railway viaduct above the lake shore and the road below it' },
-    { src: brienzEbligen, alt: 'Riding beside the lake under the trees at Ebligen' },
-    { src: brienzArrival, alt: 'Riding the last straight into Brienz, the lake on the right' },
-    { src: brienzAerial, alt: 'Meadows and forest above the lake, the mountains of the Bernese Oberland behind' },
+    { src: brienzAerial, alt: 'Lake Brienz from above, Brienz on its shore and the mountains of the Bernese Oberland behind' },
+    { src: brienzNiederried, alt: 'The road along the north shore near Niederried, the railway and the lake below, seen from above' },
+    { src: brienzNiederriedRide, alt: 'Riding the north shore near Niederried, the lake below on the right' },
+    { src: brienzGiessbach, alt: 'The Giessbach Grand Hotel on its wooded promontory above the lake, seen from above' },
+    { src: brienzSouthShore, alt: 'Riding the narrow road through the forest on the south shore' },
+    { src: brienzIseltwald, alt: 'Iseltwald on its peninsula, the forest of the south shore above it, seen from above' },
+    { src: brienzIseltwaldRide, alt: 'Riding into Iseltwald, the lake on the right' },
+    { src: brienzLuetschine, alt: 'Riding up the Lütschine valley beside the river and the railway, seen from above' },
+    { src: brienzGrindelwald, alt: 'The chalets of Grindelwald on their meadows below the mountains, seen from above' },
+    { src: brienzScheideggUp, alt: 'The road winding up through the pastures above Grindelwald towards the Grosse Scheidegg, seen from above' },
+    { src: brienzWetterhorn, alt: "Climbing through the pasture below the Wetterhorn's cliffs" },
+    { src: brienzScheidegg, alt: 'Riding up to the Grosse Scheidegg, the buildings on the pass ahead' },
+    { src: brienzScheideggDown, alt: 'From the Grosse Scheidegg down the valley towards Meiringen, seen from above' },
+    { src: brienzRosenlaui, alt: 'Riding down beside the Reichenbach near Rosenlaui, seen from above' },
+    { src: brienzMap, alt: 'Map of the routes' },
   ],
-  routes: [{
-    name: 'Interlaken – Brienz',
-    km: brienzProfile.length_km,
-    climb: brienzProfile.gain_m,
-    start: brienzProfile.start_m,
-    top: brienzProfile.top_m,
-    profile: brienzProfile.profile as [number, number][],
-  }],
+  routes: [
+    builtRoute(brienzProfiles, 'interlaken-brienz', 'Interlaken – Brienz', 1.49, 'QVeiH'),
+    builtRoute(brienzProfiles, 'lake-brienz-loop', 'Lake Brienz Loop', 2.99, 'ayF7i'),
+    builtRoute(brienzProfiles, 'interlaken-meiringen', 'Interlaken – Grosse Scheidegg – Meiringen', 3.49, 'PKGCX'),
+    builtRoute(brienzProfiles, 'grosse-scheidegg-loop', 'Grosse Scheidegg Loop', 3.99, 'DKdoI'),
+  ],
   credits: SWISS_CREDITS,
-  tested: TESTED,
+  tested: [{ ...MAC, fps: [86, 77, 53, 32] }],
+  memory: [4, 5, 6, 8],
   featured: true,
 };
 
@@ -137,7 +194,7 @@ const twann: World = {
   name: 'Twann – Chasseral',
   region: 'Lake Biel · Swiss Jura',
   country: 'CH',
-  blurb: 'The course from your first ride, as a detailed 3D world: the vineyards above Lake Biel, the Jura forest and the tower on the summit. Free to download and ride offline.',
+  blurb: 'The course of your first ride as a detailed 3D world, free to download. It climbs from the vineyards above Lake Biel through the Jura forest to the Chasseral, the highest summit of the Bernese Jura.',
   price: 0,
   download: SAMPLE_WORLD.url,
   size: SAMPLE_WORLD.size,
@@ -148,6 +205,7 @@ const twann: World = {
     { src: twannRidge, alt: 'Riding the open ridge, with the Seeland and its lakes far below' },
     { src: twannSummitAerial, alt: 'The road winding up the last grassy ridge to the Chasseral tower, seen from above' },
     { src: twannSummit, alt: 'Riding the last metres to the Chasseral transmitter tower' },
+    { src: twannMap, alt: 'Map of the route' },
   ],
   routes: [{
     name: 'Twann – Chasseral',
@@ -156,73 +214,59 @@ const twann: World = {
     start: firstCourse.start_m,
     top: firstCourse.summit_m,
     profile: twannProfile.profile as [number, number][],
+    line: routeLines['twann-chasseral'] as [number, number][],
   }],
   credits: SWISS_CREDITS,
-  tested: TESTED,
+  tested: [{ ...MAC, fps: [210, 98, 76, 48] }],
+  memory: [3, 4, 5, 7],
 };
-
-// Planned: a second Lake Brienz route on the south shore, by Bönigen to Iseltwald, drawn along
-// swissTLM3D's roads but not built into the world yet. No road goes all round the lake: between
-// Iseltwald and Brienz the south shore has only the motorway. Shown only while developing (npm run dev),
-// to see the world sold whole or route by route; the prices and the Payhip keys marked PLANNED are
-// placeholders, and the world as a whole would need a Payhip product of its own.
-const planned = import.meta.env.DEV ? (await import('./brienz-south-profile.json')).default : null;
-if (planned) {
-  brienz.routes = [{ ...brienz.routes[0], price: brienz.price, payhip: brienz.payhip }, {
-    name: 'Interlaken – Iseltwald',
-    km: planned.length_km,
-    climb: planned.gain_m,
-    start: planned.start_m,
-    top: planned.top_m,
-    profile: planned.profile as [number, number][],
-    price: 2.49,
-    payhip: 'PLANNED',
-  }];
-  Object.assign(brienz, { price: 4.99, payhip: 'PLANNED' });
-}
 
 // The pass roads round Andermatt that the Alpenbrevet's four 2026 courses ride (orqwa-worlds
-// alpenbrevet/), one route each, easiest first. Named by its passes, not by the event: the text
-// refers to the event as a fact only (alpenbrevet/LICENSING.md, "The event's name"); its name in the
-// world's or routes' names would need the organiser's permission.
-// The pictures, prices and Payhip keys marked PLANNED are placeholders.
-const gotthardRoute = (name: string, id: Exclude<keyof typeof gotthardProfiles, 'source'>, price: number): Route => {
-  const p = gotthardProfiles[id];
-  return { name, km: p.length_km, climb: p.gain_m, start: p.start_m, top: p.top_m, profile: p.profile as [number, number][], price, payhip: 'PLANNED' };
-};
-
+// worlds/swiss-alpine-passes/), one route each, easiest first. Named by its passes, not by the event:
+// the text refers to the event as a fact only (worlds/swiss-alpine-passes/LICENSING.md, "The event's
+// name"); its name in the world's or routes' names would need the organiser's permission.
+// Coming soon, so not sold yet: the Payhip keys marked PLANNED are placeholders.
 const gotthard: World = {
   slug: 'swiss-alpine-passes',
   name: 'Swiss Alpine Passes',
   region: 'Andermatt · Central Swiss Alps',
   country: 'CH',
-  blurb: 'Ride the 2026 courses of the Swiss Cycling Alpenbrevet at home, without traffic and in any season. Four routes over the pass roads round Andermatt, true to their gradients, from 64 km over two passes to 268 km over five, the cobbled Tremola included.',
+  blurb: 'Ride the 2026 courses of the Swiss Cycling Alpenbrevet at home, without traffic and in any season. Four routes over seven passes around the Gotthard: the Susten, Grimsel, Nufenen, Lukmanier, Oberalp, Furka and Gotthard.',
   event: { name: 'Swiss Cycling Alpenbrevet', url: { en: 'https://alpenbrevet.ch/en/', de: 'https://alpenbrevet.ch/' } },
-  price: 9.99,
+  price: 14.99,
   payhip: 'PLANNED',
-  // The world with all four routes (alpenbrevet.oqx); each route alone is 2.6 to 9.7 GB.
-  size: 10_669_619_484,
+  // The world with all four routes (swiss-alpine-passes.oqx); each route alone is 2.1 to 9.5 GB.
+  size: 10_971_405_737,
   pics: [
-    { src: gotthardTremolaAerial, alt: 'A hairpin of the Tremola on its stone walls, seen from above' },
-    { src: gotthardTremola, alt: 'Riding the cobbled Tremola, the old Gotthard road, between its walls' },
-    { src: gotthardPass, alt: 'Riding over the Gotthard Pass between bare grey mountains' },
-    { src: gotthardNufenen, alt: 'Riding the last metres to the top of the Nufenen Pass' },
-    { src: gotthardBedretto, alt: 'Riding down the Val Bedretto, forest on the slopes' },
-    { src: gotthardHospental, alt: 'The road through Hospental, the valley to Andermatt behind, seen from above' },
+    { src: alpineGletsch, alt: 'Riding through Gletsch between the Grimsel and the Furka, the young Rhône and the railway beside the road' },
+    { src: alpineSchoellenen, alt: 'Riding down the Schöllenen gorge between its rock walls' },
+    { src: alpineGrimsel, alt: 'Climbing to the Grimsel Pass beside a reservoir' },
+    { src: alpineFurka, alt: "Climbing the Furka's hairpins past the Hotel Belvédère, the valley below" },
+    { src: alpineNufenen, alt: 'Riding down from the Nufenen Pass, rocky ridges all around' },
+    { src: alpineBedretto, alt: 'Riding down the Val Bedretto between meadows and forest' },
+    { src: alpineAirolo, alt: 'Riding out of Airolo down the Leventina valley' },
+    { src: alpineTremolaAerial, alt: "The Tremola's hairpins on their stone walls, seen from above" },
+    { src: alpineTremola, alt: 'Riding the cobbled Tremola, the old Gotthard road, between its walls' },
+    { src: alpineGotthard, alt: 'Riding the cobbles up to the Gotthard Pass, a lake beside the road' },
+    { src: alpineLukmanier, alt: 'Climbing the open valley to the Lukmanier Pass' },
+    { src: alpineLukmanierGallery, alt: 'Riding through an avalanche gallery by the Lago di Santa Maria, the lake between its pillars' },
+    { src: alpineDisentis, alt: 'Riding through the Surselva near Disentis' },
+    { src: alpineOberalp, alt: 'Riding beside the Oberalpsee and the railway, just past the Oberalp Pass' },
+    { src: gotthardMap, alt: 'Map of the routes' },
   ],
   routes: [
-    gotthardRoute('Ulrichen – Nufenen – Gotthard', 'nufenen-gotthard', 2.99),
-    gotthardRoute('Gotthard – Nufenen – Furka', 'three-passes', 3.99),
-    gotthardRoute('Oberalp – Lukmanier – Nufenen – Furka', 'four-passes', 4.99),
-    gotthardRoute('Susten – Grimsel – Nufenen – Lukmanier – Oberalp', 'five-passes', 5.99),
+    builtRoute(gotthardProfiles, 'nufenen-gotthard', 'Ulrichen – Nufenen – Gotthard', 4.99, 'PLANNED'),
+    builtRoute(gotthardProfiles, 'three-passes', 'Gotthard – Nufenen – Furka', 5.99, 'PLANNED'),
+    builtRoute(gotthardProfiles, 'four-passes', 'Oberalp – Lukmanier – Nufenen – Furka', 6.99, 'PLANNED'),
+    builtRoute(gotthardProfiles, 'five-passes', 'Susten – Grimsel – Nufenen – Lukmanier – Oberalp', 7.99, 'PLANNED'),
   ],
   credits: 'Built with the help of geodata © swisstopo (modified), the cadastral surveys © Amt für Geoinformation des Kantons Bern, Lisag AG (Canton Uri), Canton Valais and Amministrazione cantonale – Canton Ticino, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.',
-  // Not tested on any device yet.
+  // Not tested on any device yet, and its memory is measured for one route so far.
   tested: [],
-  draft: true,
+  soon: true,
 };
 
-export const worlds: World[] = [brienz, gotthard, twann].filter((w) => !w.draft || import.meta.env.DEV);
+export const worlds: World[] = [brienz, twann, gotthard].filter((w) => !w.draft || import.meta.env.DEV);
 
 /** The routes sold one by one; none in a world of one route, where the route is the world. */
 export const singles = (w: World) => (w.routes.length > 1 ? w.routes.filter((r) => r.price) : []);
