@@ -1,16 +1,20 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { t, pageUrl, asset, type Lang } from '../i18n';
 import { SPONSORS_URL, SPONSORS_OPEN, COFFEE_URL } from '../lib/support';
+import { worlds } from '../lib/worlds';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = (en: string) => t(lang, en);
 const ext = { target: '_blank', rel: 'noopener' };
+// The Worlds card shows the newest world, the one the home page features.
+const featured = worlds.find((w) => w.featured)!;
 
 ---
 <Base lang={lang} page="support" title={T('Support · ORQWA')}
-  description={T('Ways to support ORQWA, the free indoor cycling app: GitHub Sponsors, Buy Me a Coffee and, soon, worlds.')}>
+  description={T('Ways to support ORQWA, the free indoor cycling app: GitHub Sponsors, Buy Me a Coffee and worlds.')}>
   <div class="wrap support page-end">
     <div class="sec-head">
       <h1>{T('Support ORQWA')}</h1>
@@ -58,18 +62,15 @@ const ext = { target: '_blank', rel: 'noopener' };
       <article class="way">
         <div class="way-top">
           <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-7 4 4 3-5 6 8z"/><circle cx="17" cy="6" r="2"/></svg>
-          <span class="way-tag soon">{T('Coming soon')}</span>
+          <span class="way-tag new">{T('New')}</span>
         </div>
         <h2 class="way-title">{T('Worlds')}</h2>
-        <p>{T('Detailed 3D routes and videos to buy. They help keep the app free.')}</p>
+        <p>{T('Detailed 3D routes to buy. They help keep the app free.')}</p>
         <figure class="world-sample">
-          <img class="world-shot" src={asset('media/sample-world.webp')} alt={T('Riding up to the Chasseral transmitter tower in the sample world')} width="1000" height="563" loading="lazy" decoding="async">
-          <figcaption>{T('Free demo world: Twann – Chasseral')}</figcaption>
+          <Image class="world-shot" src={featured.pics[0].src} alt={T(featured.pics[0].alt)} widths={[480, 720]} sizes="(max-width: 1000px) 100vw, 340px" />
+          <figcaption>{featured.name}</figcaption>
         </figure>
-        <a class="btn btn-world" href={pageUrl(lang, 'download', '#sample-world')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
-          {T('Get the sample world')}
-        </a>
+        <a class="btn btn-world" href={pageUrl(lang, 'worlds')}>{T('See Worlds')}</a>
       </article>
     </div>
 

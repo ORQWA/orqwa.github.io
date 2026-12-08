@@ -903,10 +903,15 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 @media (min-width: 1000.02px) and (hover: hover) { .coffee-qr + .btn { margin-top: 8px; } }
 @media (max-width: 1000px), (hover: none) { .coffee-qr { display: none; } }
 
-/* The Worlds card: a picture of the sample world in the middle, like the QR code beside it. */
+/* The Worlds card: a picture of the newest world in the middle. Where the QR code shows beside it,
+   the picture takes the code's height and corners, at the card's full width. */
 .world-sample { margin: auto 0; display: grid; gap: 8px; }
 .world-sample figcaption { font-size: 14px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 .world-shot { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+@media (min-width: 1000.02px) and (hover: hover) {
+  .world-shot { height: 180px; object-fit: cover; border-radius: 12px; }
+  .world-sample + .btn { margin-top: 8px; }
+}
 .btn-world svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .sup-block { display: grid; gap: 20px; padding-block: 0; } /* the page grid spaces them, not the global section padding */
