@@ -1,0 +1,138 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BuyButton from '../components/BuyButton.astro';
+import Price from '../components/Price.astro';
+import FeaturedWorld from '../components/FeaturedWorld.astro';
+import Flag from '../components/Flag.astro';
+import { t, pageUrl, dateLocale, type Lang } from '../i18n';
+import { worlds, totalKm, maxClimb, countryName, MIN_ORQWA, type World } from '../lib/worlds';
+import videoCourse from '../../orqwa-docs/images/readme/video-course.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = (en: string) => t(lang, en);
+const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFractionDigits: d });
+const worldUrl = (w: World) => pageUrl(lang, 'worlds', `${w.slug}/`);
+
+// The featured world is shown large on top, and again among all worlds.
+const featured = worlds.find((w) => w.featured);
+// The countries of all worlds, for the filter above them (src/scripts/worlds.ts), by name.
+const countries = [...new Set(worlds.map((w) => w.country))]
+  .map((code) => ({ code, name: countryName(code, lang), count: worlds.filter((w) => w.country === code).length }))
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+
+const faq = [
+  ['What are worlds?', 'Worlds are an optional add-on to the standard app: real regions built in detail, with one or more routes each. Twann – Chasseral is free, so you can try one before you buy.'],
+  ['Can I ride a world on all my devices?', 'Yes, with the same licence key and no limit on the number of devices. Detailed worlds need a capable graphics chip, though, and may run poorly on older devices.'],
+  ['Will the worlds run on my device?', 'Try the free Twann – Chasseral first. Larger worlds need more memory and graphics power, and a tablet may not manage them; if one runs poorly, ride it on a computer. Each world lists the memory it needs and the devices it was tested on.'],
+  ['Does ORQWA check my purchase online?', "No. A world you buy opens with the licence key that comes with it, and ORQWA checks the key and the file's signature on your device. It contacts no server."],
+  ['Can I buy single routes?', 'In a world with several routes, yes. Buy only the routes you want, or the complete world with all its routes for less. A world with one route is sold as a whole.'],
+  ['Can I ride world routes in a group ride?', 'Yes, as long as every rider in the group has bought the route, on its own or with its world.'],
+  ['Can I ride freely on the roads in the world?', "No. Like any GPX route, a world's routes are ridden along a predefined line."],
+  ['How true to life are the worlds?', 'The road, its gradients and the landscape come from official geodata. Buildings, trees and roadside details are recreated from it, so they resemble the place without matching it exactly. Small glitches can slip through. If you spot one, report it on GitHub; fixes come as free updates.'],
+  ['What happens when a world gets an update?', "We'll email you when a world gets an update. The download link in your receipt always gives you the latest version, and updates are free."],
+];
+---
+<Base lang={lang} page="worlds" title={T('Worlds · ORQWA')}
+  description={T('Detailed 3D roads for ORQWA, the free indoor cycling app. Buy a world once and ride it offline on all your devices, without an account.')}>
+  <div class="wrap store page-end">
+    <div class="sec-head">
+      <h1>{T('Worlds')}</h1>
+      <p class="lede">{T('Real roads built in detail, with their bends and gradients. Buy a world once and ride it offline on all your devices.')}</p>
+    </div>
+
+    <div class="features promises">
+      <div class="feat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
+        <h2 class="h3">{T('Yours on All Your Devices')}</h2>
+        <p>{T('No device limit. Detailed worlds need good graphics, so check the tested devices first.')}</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 13.5-5.8M16 16l5 5M21 16l-5 5"/></svg>
+        <h2 class="h3">{T('No Account, Checked Offline')}</h2>
+        <p>{T('Each world is verified and checked offline, right on your device.')}</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-7 4 4 3-5 6 8z"/><circle cx="17" cy="6" r="2"/></svg>
+        <h2 class="h3">{T('The Whole World in One File')}</h2>
+        <p>{T('Import it once in ORQWA, then ride it without internet for as long as you like.')}</p>
+      </div>
+    </div>
+
+    {featured && <FeaturedWorld lang={lang} world={featured} eager />}
+
+    <section class="store-block" aria-labelledby="all-h">
+      <div class="store-head">
+        <h2 id="all-h">{T('All Worlds')}</h2>
+        <p>{T('Prices include VAT where it applies. Payhip shows the final amount at checkout.')}</p>
+      </div>
+      <div class="country-filter" role="group" aria-label={T('Country')} hidden>
+        <button type="button" aria-pressed="true" data-country="">{T('All')}<span class="count">{worlds.length}</span></button>
+        {countries.map((c) => (
+          <button type="button" aria-pressed="false" data-country={c.code}><Flag lang={lang} code={c.code} label={false} />{c.name}<span class="count">{c.count}</span></button>
+        ))}
+      </div>
+      <ul class="worlds">
+        {worlds.map((w) => (
+          <li class="world" data-country={w.country}>
+            <div class="world-pic">
+              <Flag lang={lang} code={w.country} named />
+              <Image src={w.pics[0].src} alt={T(w.pics[0].alt)} widths={[480, 720, 960]} sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 380px" />
+            </div>
+            <div class="world-body">
+              <div class="world-top">
+                <h3><a href={worldUrl(w)}>{w.name}</a></h3>
+                {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : w.featured && <span class="way-tag new">{T('New')}</span>}
+              </div>
+              <p class="world-region">{T(w.region)}</p>
+              <p class="world-stats">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>{n(totalKm(w), totalKm(w) >= 100 ? 0 : 1)} km</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-8 4 4 8-10M15 5h6v6"/></svg>{T('{m} m up').replace('{m}', n(maxClimb(w)))}</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M6 8h9a3 3 0 0 1 0 6H6"/></svg>{T(w.routes.length === 1 ? '1 route' : '{n} routes').replace('{n}', String(w.routes.length))}</span>
+              </p>
+            </div>
+            <div class="world-foot">
+              {w.soon ? <a class="btn btn-sm" href={worldUrl(w)}>{T('View World')}</a> : <>
+                <Price lang={lang} world={w} />
+                <BuyButton lang={lang} world={w} small primary />
+              </>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="later" aria-labelledby="video-h">
+      <Image src={videoCourse} alt={T('Riding a video course in ORQWA')} widths={[640, 960]} sizes="(max-width: 760px) 100vw, 540px" />
+      <div class="later-copy">
+        <span class="way-tag soon">{T('Coming later')}</span>
+        <h2 id="video-h">{T('Video Courses')}</h2>
+        <p>{T('Filmed rides that play at your speed. They will be sold here too, under the same terms as the worlds.')}</p>
+      </div>
+    </section>
+
+    <section class="buying" aria-labelledby="buy-h">
+      <div class="buying-side">
+        <h2 id="buy-h">{T('How Buying Works')}</h2>
+        <p>{T("You buy on Payhip, download the world with its licence key and import it in ORQWA {version} or newer. It takes a couple of minutes, and you don't need an account.").replace('{version}', MIN_ORQWA)}</p>
+        <div class="payhip-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p set:html={T('<a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a> handles the payment, the VAT and your receipt, so your card details never reach this website.')} />
+        </div>
+      </div>
+      <ol class="buy-steps">
+        <li><h3 class="h3">{T('Buy on Payhip')}</h3><p>{T('Pay by card or PayPal. Payhip asks only for your email address, for the receipt.')}</p></li>
+        <li><h3 class="h3">{T('Download the World')}</h3><p>{T('The download link and your licence key are on the receipt page and in the email. Keep the downloaded file, since the link allows only a few downloads.')}</p></li>
+        <li><h3 class="h3">{T('Import It in ORQWA')}</h3><p set:html={T("Open <b>Courses</b>, press <b>Import</b> and choose the downloaded file, then enter your licence key on the world's page. On your other devices, import the same file and enter the same key.")} /></li>
+      </ol>
+    </section>
+
+    <section class="store-block" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="faq-head">{T('Questions')}</h2>
+      <div class="faq">
+        {faq.map(([q, a], i) => <details open={i === 0}><summary>{T(q)}</summary><p>{T(a)}</p></details>)}
+      </div>
+    </section>
+  </div>
+</Base>

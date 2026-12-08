@@ -2,13 +2,13 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { t, pageUrl, type Lang } from '../i18n';
-import { ridingShots, appShots } from '../lib/shots';
+import { ridingShots, appShots, libraryShot } from '../lib/shots';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const T = (en: string) => t(lang, en);
 /** A screenshot from the home page's reels, by its caption. */
-const shot = (caption: string) => [...ridingShots, ...appShots].find((s) => s.caption === caption)!;
+const shot = (caption: string) => [...ridingShots, ...appShots, libraryShot].find((s) => s.caption === caption)!;
 
 /** One section per app, so each name gets its own heading for people searching "<app> alternative".
  *  Claims about the other apps stay general (free or subscription, account) so they don't go stale. */

@@ -8,6 +8,8 @@ import { initStars } from './stars';
 import { initReels } from './reels';
 import { initMotion } from './motion';
 import { initRide } from './ride';
+import { initWorlds } from './worlds';
+import { initSlides } from './slides';
 
 initLang();
 initLinks();
@@ -16,5 +18,7 @@ initHero();
 initPlatform();
 initRelease();
 initStars();
+initWorlds();
+initSlides();
 const reels = initReels();
 initMotion(reels, initRide());

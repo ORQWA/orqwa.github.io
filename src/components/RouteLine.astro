@@ -1,0 +1,47 @@
+---
+// A route seen from above, north up, drawn at build time beside its elevation profile and as tall as
+// it: the line fitted into the box at one scale, its start and finish marked as on the world's map,
+// and a scale bar of a round length. Pointing at the profile moves the dot to that place on the route
+// (src/scripts/worlds.ts).
+import { dateLocale, type Lang } from '../i18n';
+import type { Route } from '../lib/worlds';
+
+interface Props { lang: Lang; route: Route; label: string }
+const { lang, route: r, label } = Astro.props;
+const pts = r.line ?? [];
+
+const W = 260, H = 220, PAD = 22, FOOT = 22;
+const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+// The scale bar has the bottom strip to itself.
+const k = Math.min((W - 2 * PAD) / Math.max(x1 - x0, 1), (H - 2 * PAD - FOOT) / Math.max(y1 - y0, 1));
+const ox = (W - (x1 - x0) * k) / 2, oy = (H - FOOT - (y1 - y0) * k) / 2;
+const sx = (e: number) => ox + (e - x0) * k;
+const sy = (n: number) => H - FOOT - oy - (n - y0) * k;
+const line = pts.map(([e, n], i) => `${i ? 'L' : 'M'}${sx(e).toFixed(1)} ${sy(n).toFixed(1)}`).join('');
+const [first, last] = [pts[0], pts[pts.length - 1]];
+// A loop ends where it starts: the finish's dot would hide the start's.
+const loop = pts.length > 1 && Math.hypot(last[0] - first[0], last[1] - first[1]) * k < 8;
+
+// The longest round length (1, 2 or 5 times a power of ten metres) that fits a third of the box.
+const most = (W - 2 * PAD) / 3 / k;
+const mag = 10 ** Math.floor(Math.log10(most));
+const bar = [5, 2, 1].map((m) => m * mag).find((s) => s <= most) ?? mag;
+const barLabel = bar >= 1000 ? `${(bar / 1000).toLocaleString(dateLocale(lang))} km` : `${bar} m`;
+const by = H - 14;
+---
+{pts.length > 1 && (
+  <div class="route-map">
+    <svg class="route-line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      <path class="casing" d={line} />
+      <path class="ln" d={line} />
+      {!loop && <circle class="end" cx={sx(last[0])} cy={sy(last[1])} r="5" />}
+      <circle class="start" cx={sx(first[0])} cy={sy(first[1])} r="5" />
+      <circle class="here" r="5.5" aria-hidden="true" />
+      <g class="scale" aria-hidden="true">
+        <path d={`M${PAD} ${by - 4}V${by}H${(PAD + bar * k).toFixed(1)}V${by - 4}`} />
+        <text x={PAD + bar * k + 6} y={by + 4}>{barLabel}</text>
+      </g>
+    </svg>
+  </div>
+)}

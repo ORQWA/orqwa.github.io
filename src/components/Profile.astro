@@ -1,0 +1,55 @@
+---
+// A route's elevation profile, drawn at build time. Both axes come from one scale with round ticks,
+// and the highest point is marked with its height. It sits beside the route seen from above, as
+// tall as it (RouteLine.astro); pointing at it shows the distance and height there and the place on
+// the route (src/scripts/worlds.ts), so it carries its points and scale.
+import { dateLocale, type Lang } from '../i18n';
+import type { Route } from '../lib/worlds';
+
+interface Props { lang: Lang; route: Route; id: string; hidden?: boolean }
+const { lang, route: r, id, hidden = false } = Astro.props;
+const pts = r.profile ?? [];
+const fmt = (n: number) => n.toLocaleString(dateLocale(lang), { maximumFractionDigits: 1 });
+
+const niceStep = (span: number, target: number) => {
+  const raw = span / target, mag = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+};
+const W = 440, H = 220, L = 52, R = 14, T = 24, B = 28;
+const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+const yStep = niceStep(Math.max(hi - lo, 20), 4);
+const y0 = Math.floor(lo / yStep) * yStep, y1 = Math.ceil(hi / yStep) * yStep;
+const xStep = niceStep(r.km, 5);
+const sx = (k: number) => L + (k / r.km) * (W - L - R);
+const sy = (m: number) => T + (1 - (m - y0) / (y1 - y0)) * (H - T - B);
+const yTicks = Array.from({ length: Math.round((y1 - y0) / yStep) + 1 }, (_, i) => y0 + i * yStep);
+const xTicks = Array.from({ length: Math.floor(r.km / xStep + 1e-6) + 1 }, (_, i) => i * xStep);
+const line = pts.map(([k, m], i) => `${i ? 'L' : 'M'}${sx(k).toFixed(1)} ${sy(m).toFixed(1)}`).join('');
+const area = `${line}L${sx(r.km).toFixed(1)} ${H - B}L${L} ${H - B}Z`;
+const top = pts.reduce((a, p) => (p[1] > a[1] ? p : a), pts[0] ?? [0, 0]);
+const tx = sx(top[0]);
+const anchor = tx > W - 90 ? 'end' : tx < L + 60 ? 'start' : 'middle';
+---
+{pts.length > 1 && (
+  <svg class="profile" id={id} hidden={hidden} viewBox={`0 0 ${W} ${H}`} role="img"
+    aria-label={`${r.name}: ${fmt(r.km)} km, ${fmt(r.start)} – ${fmt(r.top)} m`}
+    data-profile={JSON.stringify(pts)} data-km={r.km} data-frame={[L, W - R, T, H - B, y0, y1].join(',')} data-locale={dateLocale(lang)}>
+    <defs>
+      <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2EB0FF" stop-opacity=".32" /><stop offset="1" stop-color="#2EB0FF" stop-opacity=".02" />
+      </linearGradient>
+    </defs>
+    {yTicks.map((m) => <>
+      <line class="grid" x1={L} x2={W - R} y1={sy(m)} y2={sy(m)} />
+      <text class="ax" x={L - 8} y={sy(m) + 4} text-anchor="end">{fmt(m)}</text>
+    </>)}
+    {xTicks.map((k) => <text class="ax" x={sx(k)} y={H - 8} text-anchor={k === 0 ? 'start' : 'middle'}>{fmt(k)}{k === 0 ? ' km' : ''}</text>)}
+    <path class="area" d={area} fill={`url(#${id}-fill)`} />
+    <path class="ln" d={line} />
+    <circle class="top" cx={tx} cy={sy(top[1])} r="4" />
+    <text class="top-lbl" x={tx} y={sy(top[1]) - 9} text-anchor={anchor}>{fmt(top[1])} m</text>
+    <g class="cur" aria-hidden="true">
+      <line x1="0" x2="0" y1={T} y2={H - B} /><circle r="4" /><text y={T - 10} text-anchor="middle" />
+    </g>
+  </svg>
+)}

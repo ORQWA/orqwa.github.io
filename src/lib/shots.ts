@@ -15,15 +15,10 @@ import videoCourse from '../../orqwa-docs/images/readme/video-course.jpg';
 import groupWindow from '../../orqwa-docs/images/groups/window.jpg';
 import overlay from '../../orqwa-docs/images/readme/overlay.jpg';
 
-// The sample world is built outside the app repository, so its shots live here.
-import twannVineyards from '../assets/shots/twann-vineyards.jpg';
-import chasseralSummit from '../assets/shots/chasseral-summit.jpg';
-
 import courses from '../../orqwa-docs/images/app/courses.png';
 import course from '../../orqwa-docs/images/app/course.png';
 import workouts from '../../orqwa-docs/images/workouts/tab.png';
 import workoutEditor from '../../orqwa-docs/images/workouts/editor.png';
-import hudEditor from '../../orqwa-docs/images/hud-layouts/ride-en.png';
 import summary from '../../orqwa-docs/images/app/summary.png';
 import history from '../../orqwa-docs/images/app/history.png';
 import analysis from '../../orqwa-docs/images/app/analysis.png';
@@ -35,11 +30,10 @@ import lobby from '../../orqwa-docs/images/groups/lobby-en.png';
 /** caption: a short highlight shown under the shot; alt: what the image shows, for screen readers. */
 export interface Shot { src: ImageMetadata; alt: string; caption: string }
 
-/** Riding: the showcase of saved courses (seasons, weather, times of day, alone and in groups), then the features around it. */
+/** Riding: the showcase of saved courses (seasons, weather, times of day, alone and in groups), then the features around it.
+ *  Only the standard app: routes imported as GPX files, no worlds, which the Worlds page shows. */
 export const ridingShots: Shot[] = [
   { src: fujiEvening, alt: "Evening sun over the lake below Mount Fuji in ORQWA's 3D world", caption: 'Evening below Mount Fuji' },
-  { src: twannVineyards, alt: 'Vineyard hairpins above Twann, with the village and Lake Biel to the right', caption: 'Vineyards above Lake Biel' },
-  { src: chasseralSummit, alt: 'The summit road leading along the ridge to the Chasseral transmitter tower', caption: 'Towards the Chasseral' },
   { src: furkaGroup, alt: 'Climbing the Furka with friends, with the HUD and the list of riders', caption: 'Group ride up the Furka' },
   { src: wadaHairpins, alt: 'A group riding autumn hairpins in Japan, seen from above', caption: 'Autumn hairpins from above' },
   { src: scheideggWinter, alt: 'Riding down through a snowy forest below the Wetterhorn, with the HUD, the dark map and the coloured elevation profile', caption: 'Snowy descent from the Grosse Scheidegg' },
@@ -53,9 +47,8 @@ export const ridingShots: Shot[] = [
   { src: groupWindow, alt: 'The group ride window during a ride, with the invitation, the riders and their ping, voice chat and the group workout', caption: 'Group ride window' },
 ];
 
-/** The app around the ride, as the usage wiki shows it. */
+/** The app around the ride, as the usage wiki shows it, without the worlds. */
 export const appShots: Shot[] = [
-  { src: courses, alt: 'The Courses tab with the Twann – Chasseral sample course', caption: 'Offline course library' },
   { src: course, alt: 'A course page with its map, climbs and ride options', caption: 'Course detail' },
   { src: workouts, alt: 'The Workouts tab', caption: 'Workout selection' },
   { src: workoutEditor, alt: 'The workout editor', caption: 'Workout builder' },
@@ -66,5 +59,8 @@ export const appShots: Shot[] = [
   { src: devices, alt: 'Connecting a trainer and sensors under Devices', caption: 'Trainer and sensor setup' },
   { src: profile, alt: 'A rider profile with weight, FTP, power and heart-rate zones and connected accounts', caption: 'Rider profile' },
   { src: lobby, alt: 'The lobby of a group ride', caption: 'Group ride lobby' },
-  { src: hudEditor, alt: 'Choosing the figures of the ride HUD', caption: 'HUD editor' },
 ];
+
+/** The course library, for the Alternatives page only: it shows the Twann – Chasseral world, and the
+ *  home page's impressions are of the standard app alone. */
+export const libraryShot: Shot = { src: courses, alt: 'The Courses tab with the Twann – Chasseral sample course', caption: 'Offline course library' };

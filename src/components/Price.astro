@@ -1,0 +1,17 @@
+---
+// A world's price on the Worlds and home pages: the whole world's and, in a world of several routes,
+// what a single route costs.
+import { t, type Lang } from '../i18n';
+import { CURRENCY, money, singles, fromPrice, type World } from '../lib/worlds';
+
+interface Props { lang: Lang; world: World }
+const { lang, world: w } = Astro.props;
+const T = (en: string) => t(lang, en);
+const sold = singles(w).length > 0;
+---
+<span class="price-tag">
+  <span class="price">{w.price ? <><small>{CURRENCY}</small>{money(w.price)}</> : T('Free')}</span>
+  {sold && (
+    <span class="price-note">{T('Routes from {price}').replace('{price}', `${CURRENCY} ${money(fromPrice(w))}`)}</span>
+  )}
+</span>

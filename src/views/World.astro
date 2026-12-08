@@ -1,0 +1,177 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BuyButton from '../components/BuyButton.astro';
+import Profile from '../components/Profile.astro';
+import RouteLine from '../components/RouteLine.astro';
+import { t, pageUrl, asset, dateLocale, type Lang } from '../i18n';
+import { mb } from '../lib/assets';
+import { CURRENCY, MIN_ORQWA, PRESETS, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
+
+interface Props { lang: Lang; world: World }
+const { lang, world: w } = Astro.props;
+const T = (en: string) => t(lang, en);
+const n = (x: number, d = 0) => x.toLocaleString(dateLocale(lang), { maximumFractionDigits: d });
+const size = w.size >= 1024 ** 3 ? `${n(w.size / 1024 ** 3, 1)} GB` : `${mb(w.size)} MB`;
+const several = w.routes.length > 1;
+// In a world of several routes, the box offers the complete world or each route, with one Buy button
+// that follows the choice (src/scripts/worlds.ts); it starts on the complete world. Choosing a route
+// also shows it in the Routes section. A world coming soon has none of it.
+const saves = saving(w);
+const options = !w.soon && singles(w).length ? [
+  { name: T('Complete World'), price: w.price, payhip: w.payhip, route: undefined, tab: undefined,
+    incl: T('All {n} routes included').replace('{n}', String(w.routes.length)),
+    save: saves > 0 ? T('Save {price}').replace('{price}', `${CURRENCY} ${money(saves)}`) : '' },
+  ...singles(w).map((r) => ({ name: T(r.name), price: r.price!, payhip: r.payhip, route: r.name, tab: `route-tab-${w.routes.indexOf(r)}`, incl: '', save: '' })),
+] : [];
+
+// Each thumbnail swaps the large picture (src/scripts/worlds.ts), so it carries the large version.
+const pics = await Promise.all(w.pics.map(async (p) => ({
+  ...p,
+  large: (await getImage({ src: p.src, width: Math.min(1280, p.src.width), format: 'webp' })).src,
+})));
+// The teaser comes first in the gallery: its still until it is played, and nothing loads before that.
+const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, format: 'webp' })).src;
+---
+<Base lang={lang} page="worlds" sub={`${w.slug}/`} title={`${w.name} · ${T('Worlds · ORQWA')}`}
+  description={T(w.blurb)}>
+  <div class="wrap world-page page-end">
+    <a class="back" href={pageUrl(lang, 'worlds')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{T('All worlds')}
+    </a>
+    <div class="world-head">
+      <div class="world-title">
+        <h1>{w.name}</h1>
+        <p class="lede">{T(w.region)}</p>
+      </div>
+      {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : w.featured ? <span class="way-tag new">{T('New')}</span> : w.price === 0 && <span class="way-tag free">{T('Free')}</span>}
+    </div>
+
+    <div class="world-grid">
+      <div class="world-main">
+        <div class="gallery">
+          <div class="gallery-main">
+            {w.video && <>
+              <video id="gallery-video" src={asset(w.video.src)} poster={poster} preload="none" muted playsinline controls aria-label={T('Teaser video')}></video>
+              <button type="button" class="play" id="gallery-play" aria-label={T('Play the teaser video')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+              </button>
+            </>}
+            <Image id="gallery-main" src={pics[0].src} alt={T(pics[0].alt)} widths={[640, 960, 1280]} sizes="(max-width: 1000px) 100vw, 760px" loading="eager" hidden={!!w.video} />
+          </div>
+          {(pics.length > 1 || w.video) && (
+            <div class="thumbs">
+              {w.video && (
+                <button type="button" class="thumb-video" data-video aria-current="true" aria-label={T('Teaser video')}>
+                  <Image src={w.video.poster} alt="" widths={[240, 360]} sizes="180px" />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                </button>
+              )}
+              {pics.map((p, i) => (
+                <button type="button" data-large={p.large} data-alt={T(p.alt)} aria-current={i === 0 && !w.video ? 'true' : 'false'} aria-label={T(p.alt)}>
+                  <Image src={p.src} alt="" widths={[240, 360]} sizes="180px" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <section class="world-sub" aria-labelledby="about-h">
+          <h2 id="about-h">{T('About This World')}</h2>
+          <p class="world-blurb">{T(w.blurb)}</p>
+          {w.event && <p class="world-blurb">{T('More about the event:')} <a class="ext" href={w.event.url[lang]} target="_blank" rel="noopener">{w.event.name}</a></p>}
+        </section>
+
+        <section class="world-sub" aria-labelledby="routes-h">
+          <h2 id="routes-h">{T(several ? 'Routes' : 'Route')}</h2>
+          {several && (
+            <div class="route-tabs" role="tablist" aria-labelledby="routes-h">
+              {w.routes.map((r, i) => <button type="button" role="tab" id={`route-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`route-${i}`}>{T(r.name)}</button>)}
+            </div>
+          )}
+          {w.routes.map((r, i) => (
+            <div class="route-panel" id={`route-${i}`} role={several ? 'tabpanel' : undefined} aria-labelledby={several ? `route-tab-${i}` : undefined} hidden={i > 0}>
+              <div class="hud hud-2">
+                <span class="label">{T('Distance')}</span><span class="label">{T('Climbing')}</span>
+                <span class="v">{n(r.km, 1)}<small>km</small></span><span class="v">{n(r.climb)}<small>m</small></span>
+              </div>
+              <div class="route-figs">
+                {r.line?.length && <RouteLine lang={lang} route={r} label={`${T('Map of the route')}: ${T(r.name)}`} />}
+                {r.profile?.length && <Profile lang={lang} route={r} id={`profile-${i}`} />}
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      <aside class="buybox" aria-label={w.name}>
+        {options.length ? (
+          <fieldset class="buy-opts">
+            <legend class="sr-only">{T('Choose what to buy')}</legend>
+            {options.map((o, i) => (
+              <label class="buy-opt">
+                <input type="radio" name="buy" checked={i === 0} data-href={o.payhip ? payhipUrl(o.payhip) : '#'} data-route={o.route} data-tab={o.tab}>
+                <span class="buy-opt-name">{o.name}{o.incl && <small class="incl">{o.incl}</small>}{o.save && <small class="save">{o.save}</small>}</span>
+                <span class="price"><small>{CURRENCY}</small>{money(o.price)}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : w.soon ? <span class="price">{T('Coming soon')}</span>
+          : w.price > 0 && <span class="price"><small>{CURRENCY}</small>{money(w.price)}</span>}
+        {!w.soon && <BuyButton lang={lang} world={w} primary id="buy-main" />}
+        {!w.soon && w.price > 0 && <p class="via" set:html={T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')} />}
+        <dl class="spec">
+          <dt>{T('Download')}</dt><dd>{size}</dd>
+          <dt>{T('Requires')}</dt><dd>{T('ORQWA {version} or newer').replace('{version}', MIN_ORQWA)}</dd>
+        </dl>
+      </aside>
+    </div>
+    {/* Last on the page, closed: below the routes and the buy box, outside their grid so the sticky
+        box stops at the routes. Closed, it still names the memory a world needs, from its lightest
+        preset to Ultra; open, the memory and the tested devices' frame rates at each preset. */}
+    {(w.tested.length > 0 || w.memory) && (
+      <details class="tested">
+        <summary>
+          <span class="tested-head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
+            {T('System requirements and tested devices')}
+          </span>
+          {w.memory && <span class="tested-gist">{T('{n} GB memory').replace('{n}', `${w.memory[0]}–${w.memory[3]}`)}</span>}
+        </summary>
+        <div class="tested-body">
+          <div class="reqs-wrap">
+            <table class="reqs">
+              <thead><tr><th scope="col">{T('Quality')}</th>{PRESETS.map((p) => <th scope="col">{T(p)}</th>)}</tr></thead>
+              <tbody>
+                {w.memory && <tr><th scope="row">{T('Memory needed')}</th>{w.memory.map((m) => <td>{m} GB</td>)}</tr>}
+                {w.tested.length > 0 && <tr class="reqs-group"><th scope="rowgroup" colspan="5">{T('Tested on')}</th></tr>}
+                {w.tested.map((d) => (
+                  <tr>
+                    <th scope="row">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></th>
+                    {d.fps ? d.fps.map((f) => (f === null
+                        ? <td class="reduced"><span aria-hidden="true">–</span><span class="sr-only">{T('Not tested')}</span></td>
+                        : <td>{f} fps</td>))
+                      : <td colspan="4" class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {(w.testedWith || w.tested.some((d) => d.fps)) && (
+            <p>
+              {w.testedWith && T('Tested with ORQWA {version}.').replace('{version}', w.testedWith)}
+              {w.testedWith && w.tested.some((d) => d.fps) && ' '}
+              {w.tested.some((d) => d.fps) && T('Frame rates are averages over whole rides of every route, measured at 10× speed in a development build, so a normal ride might run smoother.')}
+            </p>
+          )}
+          <p>{T('More devices will follow as we test them.')}</p>
+        </div>
+      </details>
+    )}
+    <div class="world-credits">
+      <p>{T('The route is recreated from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
+      <p>{T(w.credits)}</p>
+      {w.event && <p>{T('ORQWA is not affiliated with or endorsed by the {event} or its organiser.').replace('{event}', w.event.name)}</p>}
+    </div>
+  </div>
+</Base>

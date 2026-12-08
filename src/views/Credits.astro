@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { t, type Lang } from '../i18n';
+import { t, pageUrl, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -16,6 +16,10 @@ const T = (en: string) => t(lang, en);
     <section class="credit">
       <h2 class="h3">{T("Map and Terrain Data in the Screenshots")}</h2>
       <p set:html={T("Map tiles \u00a9 <a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap</a> \u00a9 <a href=\"https://openmaptiles.org\" target=\"_blank\" rel=\"noopener\">OpenMapTiles</a>, data \u00a9 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a>, available under the <a href=\"https://opendatacommons.org/licenses/odbl/\" target=\"_blank\" rel=\"noopener\">Open Database License (ODbL 1.0)</a>. Terrain by <a href=\"https://mapterhorn.com\" target=\"_blank\" rel=\"noopener\">Mapterhorn</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>) and <a href=\"https://registry.opendata.aws/terrain-tiles/\" target=\"_blank\" rel=\"noopener\">AWS Terrain Tiles</a>.")} />
+    </section>
+    <section class="credit">
+      <h2 class="h3">{T("Worlds")}</h2>
+      <p set:html={T("Each world names the geodata it's built from on its own page, under its pictures: see <a href=\"{url}\">Worlds</a>.").replace('{url}', pageUrl(lang, 'worlds'))} />
     </section>
     <section class="credit">
       <h2 class="h3">{T("Video Course Screenshot")}</h2>

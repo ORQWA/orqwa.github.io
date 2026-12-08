@@ -11,18 +11,22 @@ interface Props {
   lang: Lang;
   /** The page, for the language switch and the current link; none on the 404 page. */
   page?: Page;
+  /** A path below the page, such as a world's slug on the Worlds page ("alpenbrevet/"). */
+  sub?: string;
   title: string;
   description: string;
   /** Keeps the page out of search results, e.g. the 404 page. */
   noindex?: boolean;
 }
-const { lang, page, title, description, noindex = false } = Astro.props;
+const { lang, page, sub = '', title, description, noindex = false } = Astro.props;
 const other: Lang = lang === 'en' ? 'de' : 'en';
-const otherUrl = pageUrl(other, page ?? 'home');
-const dePath = pageUrl('de', page ?? 'home');
-const canonical = new URL(pageUrl(lang, page ?? 'home'), Astro.site);
+const url = (l: Lang) => pageUrl(l, page ?? 'home', sub);
+const otherUrl = url(other);
+const dePath = url('de');
+const canonical = new URL(url(lang), Astro.site);
 const ogImage = new URL(asset('og.jpg'), Astro.site);
-const here = (p: Page) => (p === page ? 'page' : undefined);
+// A world's own page marks Worlds as the section it is in, not as the page itself.
+const here = (p: Page) => (p === page ? (sub ? 'true' : 'page') : undefined);
 const ext = { target: '_blank', rel: 'noopener' };
 const stars = await getStars();
 ---
@@ -37,9 +41,9 @@ const stars = await getStars();
   <meta name="theme-color" content="#070B12">
   <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml">
   {page && <link rel="canonical" href={canonical}>}
-  {page && <link rel="alternate" hreflang="en" href={new URL(pageUrl('en', page), Astro.site)}>}
-  {page && <link rel="alternate" hreflang="de" href={new URL(pageUrl('de', page), Astro.site)}>}
-  {page && <link rel="alternate" hreflang="x-default" href={new URL(pageUrl('en', page), Astro.site)}>}
+  {page && <link rel="alternate" hreflang="en" href={new URL(url('en'), Astro.site)}>}
+  {page && <link rel="alternate" hreflang="de" href={new URL(url('de'), Astro.site)}>}
+  {page && <link rel="alternate" hreflang="x-default" href={new URL(url('en'), Astro.site)}>}
   {noindex && <meta name="robots" content="noindex">}
   <link rel="sitemap" href={asset('sitemap.xml')}>
   <meta property="og:type" content="website">
@@ -80,6 +84,7 @@ const stars = await getStars();
       <nav class="nav" aria-label={t(lang, 'Main')}>
         <a class="hide-s" href={page === 'home' ? '#features' : pageUrl(lang, 'home', '#features')}>{t(lang, 'Features')}</a>
         <a class="hide-s" href={pageUrl(lang, 'how')} aria-current={here('how')}>{t(lang, 'Under the Hood')}</a>
+        <a class="hide-s" href={pageUrl(lang, 'worlds')} aria-current={here('worlds')}>{t(lang, 'Worlds')}</a>
         <a class="ext hide-s" href="https://github.com/ORQWA/ORQWA/wiki" {...ext}>{t(lang, 'User Guide')}</a>
         <a class="hide-s support-link" href={pageUrl(lang, 'support')} aria-current={here('support')} aria-label={t(lang, 'Support ORQWA')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.8 3.9 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
@@ -105,6 +110,7 @@ const stars = await getStars();
           <a href={pageUrl(lang, 'home')} aria-current={here('home')}>{t(lang, 'Home')}</a>
           <a href={page === 'home' ? '#features' : pageUrl(lang, 'home', '#features')}>{t(lang, 'Features')}</a>
           <a href={pageUrl(lang, 'how')} aria-current={here('how')}>{t(lang, 'Under the Hood')}</a>
+          <a href={pageUrl(lang, 'worlds')} aria-current={here('worlds')}>{t(lang, 'Worlds')}</a>
           <a href={pageUrl(lang, 'download')} aria-current={here('download')}>{t(lang, 'Download')}</a>
           <a class="ext" href="https://github.com/ORQWA/ORQWA/wiki" {...ext}>{t(lang, 'User Guide')}</a>
           <a href={pageUrl(lang, 'support')} aria-current={here('support')}>{t(lang, 'Support ORQWA')}</a>
@@ -112,7 +118,7 @@ const stars = await getStars();
         <div class="menu-foot">
           <div class="menu-lang" role="group" aria-label={t(lang, 'Language')}>
             {(['en', 'de'] as Lang[]).map((l) => (
-              <a href={pageUrl(l, page ?? 'home')} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}
+              <a href={url(l)} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}
                 aria-label={l === 'en' ? 'English' : 'Deutsch'}>{l.toUpperCase()}</a>
             ))}
           </div>
@@ -140,6 +146,7 @@ const stars = await getStars();
         </nav>
         <nav aria-label={t(lang, 'Get involved')}>
           <a href={pageUrl(lang, 'support')} aria-current={here('support')}>{t(lang, 'Support ORQWA')}</a>
+          <a href={pageUrl(lang, 'worlds')} aria-current={here('worlds')}>{t(lang, 'Worlds')}</a>
           <a href="https://github.com/ORQWA/ORQWA/issues" {...ext}>{t(lang, 'Report a bug or ask for a feature')}</a>
           <a href={pageUrl(lang, 'alternatives')} aria-current={here('alternatives')}>{t(lang, 'Compare with other apps')}</a>
         </nav>
