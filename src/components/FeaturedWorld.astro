@@ -42,6 +42,7 @@ const trace = (() => {
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
       </button>
     )}
+    {compact && <small class="pic-credit">{w.picCredit}</small>}
     {trace && <svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="trace-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EB0FF" stop-opacity=".28" /><stop offset="1" stop-color="#2EB0FF" stop-opacity="0" /></linearGradient></defs>
       <path d={`${trace}L1000 100L0 100Z`} fill="url(#trace-fill)" /><path class="trace-ln" d={trace} />

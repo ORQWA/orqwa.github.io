@@ -154,7 +154,7 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
                 </tbody>
               </table>
             </div>
-            {w.tested.some((d) => d.fps) && <p>{T('Frame rates are averages over whole rides of every route.')}</p>}
+            {w.tested.some((d) => d.fps) && <p>{T('Frame rates are averages over whole rides of every route, measured at 10× speed in a development build, so a normal ride might run smoother.')}</p>}
             <p>{T('More devices will follow as we test them.')}</p>
           </div>
         </details>

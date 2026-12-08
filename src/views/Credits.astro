@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { t, type Lang } from '../i18n';
+import { t, pageUrl, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,7 +19,7 @@ const T = (en: string) => t(lang, en);
     </section>
     <section class="credit">
       <h2 class="h3">{T("Worlds")}</h2>
-      <p set:html={T("The worlds Twann – Chasseral and Lake Brienz, and their pictures, are built from geodata © <a href=\"https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices\" target=\"_blank\" rel=\"noopener\">swisstopo</a> (modified), Amtliche Vermessung © <a href=\"https://www.agi.dij.be.ch\" target=\"_blank\" rel=\"noopener\">Amt für Geoinformation des Kantons Bern</a> and the building register of the Bundesamt für Statistik (Eidg. Gebäude- und Wohnungsregister). Surface detail from <a href=\"https://ambientcg.com\" target=\"_blank\" rel=\"noopener\">ambientCG</a>, sky, plants and rocks from <a href=\"https://polyhaven.com\" target=\"_blank\" rel=\"noopener\">Poly Haven</a>, both CC0.")} />
+      <p set:html={T("Each world names the geodata it's built from on its own page, under its pictures: see <a href=\"{url}\">Worlds</a>.").replace('{url}', pageUrl(lang, 'worlds'))} />
     </section>
     <section class="credit">
       <h2 class="h3">{T("Video Course Screenshot")}</h2>

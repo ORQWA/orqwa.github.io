@@ -114,6 +114,10 @@ export interface World {
   event?: { name: string; url: { en: string; de: string } };
   /** The sources the data's terms ask to be named wherever the world is shown, as one sentence. */
   credits: string;
+  /** The same as source notes laid on the world's picture when it is the featured world on the
+   *  home page: the data's terms ask for a visible note where it is shown. Names, so not
+   *  translated. */
+  picCredit: string;
   /** Devices the world was tested on: its measured frame rate where there is one, else whether
    *  full detail ran smoothly. */
   tested: Device[];
@@ -131,6 +135,8 @@ export interface World {
 // The sources of both Swiss worlds, named as their data's terms ask (orqwa-worlds <world>/LICENSING.md):
 // swisstopo, Canton Bern's cadastral survey and the federal building register, then the CC0 materials.
 const SWISS_CREDITS = 'Built with the help of geodata © swisstopo (modified), Amtliche Vermessung © Amt für Geoinformation des Kantons Bern, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.';
+// As source notes on the pictures: the surveys' own wording, the building register shortened.
+const SWISS_PIC_CREDIT = '© swisstopo · Amtliche Vermessung © Amt für Geoinformation des Kantons Bern · GWR, BFS';
 
 // The devices the worlds were tested on; more to come. The Mac's frame rates come from each
 // world's rides in orqwa-worlds (build/memory/<world>-<date>/): all its frames over all its time.
@@ -186,6 +192,7 @@ const brienz: World = {
     builtRoute(brienzProfiles, 'grosse-scheidegg-loop', 'Grosse Scheidegg Loop', 3.99, 'DKdoI'),
   ],
   credits: SWISS_CREDITS,
+  picCredit: SWISS_PIC_CREDIT,
   tested: [{ ...MAC, fps: [86, 77, 53, 32] }],
   memory: [4, 5, 6, 8],
   featured: true,
@@ -219,6 +226,7 @@ const twann: World = {
     line: routeLines['twann-chasseral'] as [number, number][],
   }],
   credits: SWISS_CREDITS,
+  picCredit: SWISS_PIC_CREDIT,
   tested: [{ ...MAC, fps: [210, 98, 76, 48] }],
   memory: [3, 4, 5, 7],
 };
@@ -263,6 +271,7 @@ const gotthard: World = {
     builtRoute(gotthardProfiles, 'five-passes', 'Susten – Grimsel – Nufenen – Lukmanier – Oberalp', 7.99, 'PLANNED'),
   ],
   credits: 'Built with the help of geodata © swisstopo (modified), the cadastral surveys © Amt für Geoinformation des Kantons Bern, Lisag AG (Canton Uri), Canton Valais and Amministrazione cantonale – Canton Ticino, the Eidg. Gebäude- und Wohnungsregister of the Bundesamt für Statistik, and CC0 materials from ambientCG and Poly Haven.',
+  picCredit: '© swisstopo · Amtliche Vermessung © Amt für Geoinformation des Kantons Bern · Quelle: Lisag AG, Kanton Wallis · Fonte: Amministrazione cantonale – Canton Ticino · GWR, BFS',
   // Not tested on any device yet, and its memory is measured for one route so far.
   tested: [],
   soon: true,
