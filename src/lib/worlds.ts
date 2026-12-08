@@ -86,8 +86,8 @@ export interface Device {
   /** In GB. */
   memory: number;
   /** The average frame rate at each of PRESETS over every route of the world ridden end to end,
-   *  as orqwa-worlds measures it (worlds/<world>/memory.md). */
-  fps?: [number, number, number, number];
+   *  as orqwa-worlds measures it (worlds/<world>/memory.md); null for a preset not ridden. */
+  fps?: [number | null, number | null, number | null, number | null];
   smooth?: boolean;
 }
 export interface World {
@@ -121,6 +121,8 @@ export interface World {
   /** Devices the world was tested on: its measured frame rate where there is one, else whether
    *  full detail ran smoothly. */
   tested: Device[];
+  /** The ORQWA version the tested devices ran the world on. */
+  testedWith?: string;
   /** The most memory ORQWA needs to ride any of the world's routes end to end, at each of PRESETS,
    *  in GB, as orqwa-worlds measures it (worlds/<world>/memory.md). */
   memory?: [number, number, number, number];
@@ -142,6 +144,9 @@ const SWISS_PIC_CREDIT = '© swisstopo · Amtliche Vermessung © Amt für Geoinf
 // world's rides in orqwa-worlds (build/memory/<world>-<date>/): all its frames over all its time.
 // They were ridden ten times sped up in a development build, which is slower than a release.
 const MAC = { name: 'Mac (M5 Pro)', memory: 64 };
+// The phone's come from its rides of each route on Low, ORQWA's preset on Android, also all its
+// frames over all its time (orqwa-worlds worlds/<world>/memory.md); the other presets were not ridden.
+const S25_ULTRA = { name: 'Samsung Galaxy S25 Ultra', memory: 12 };
 
 // A route of a world built in orqwa-worlds, sold on its own too: its figures and elevation from the
 // world's <world>-profiles.json, its line from route-lines.json, both from the build's routes/<id>.json.
@@ -193,7 +198,8 @@ const brienz: World = {
   ],
   credits: SWISS_CREDITS,
   picCredit: SWISS_PIC_CREDIT,
-  tested: [{ ...MAC, fps: [86, 77, 53, 32] }],
+  tested: [{ ...MAC, fps: [86, 77, 53, 32] }, { ...S25_ULTRA, fps: [41, null, null, null] }],
+  testedWith: '0.7.1',
   memory: [4, 5, 6, 8],
   featured: true,
 };
@@ -228,6 +234,7 @@ const twann: World = {
   credits: SWISS_CREDITS,
   picCredit: SWISS_PIC_CREDIT,
   tested: [{ ...MAC, fps: [210, 98, 76, 48] }],
+  testedWith: '0.7.1',
   memory: [3, 4, 5, 7],
 };
 

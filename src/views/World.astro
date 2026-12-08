@@ -125,41 +125,49 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
           <dt>{T('Requires')}</dt><dd>{T('ORQWA {version} or newer').replace('{version}', MIN_ORQWA)}</dd>
         </dl>
       </aside>
-      {/* Last on the page, closed: below the routes beside the buy box, and below the buy box on a
-          phone. Closed, it still names the memory a world needs, from its lightest preset to Ultra;
-          open, the memory and the tested devices' frame rates at each preset. */}
-      {(w.tested.length > 0 || w.memory) && (
-        <details class="tested">
-          <summary>
-            <span class="tested-head">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
-              {T('System requirements and tested devices')}
-            </span>
-            {w.memory && <span class="tested-gist">{T('{n} GB memory').replace('{n}', `${w.memory[0]}–${w.memory[3]}`)}</span>}
-          </summary>
-          <div class="tested-body">
-            <div class="reqs-wrap">
-              <table class="reqs">
-                <thead><tr><th scope="col">{T('Quality')}</th>{PRESETS.map((p) => <th scope="col">{T(p)}</th>)}</tr></thead>
-                <tbody>
-                  {w.memory && <tr><th scope="row">{T('Memory needed')}</th>{w.memory.map((m) => <td>{m} GB</td>)}</tr>}
-                  {w.tested.length > 0 && <tr class="reqs-group"><th scope="rowgroup" colspan="5">{T('Tested on')}</th></tr>}
-                  {w.tested.map((d) => (
-                    <tr>
-                      <th scope="row">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></th>
-                      {d.fps ? d.fps.map((f) => <td>{f} fps</td>)
-                        : <td colspan="4" class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</td>}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {w.tested.some((d) => d.fps) && <p>{T('Frame rates are averages over whole rides of every route, measured at 10× speed in a development build, so a normal ride might run smoother.')}</p>}
-            <p>{T('More devices will follow as we test them.')}</p>
-          </div>
-        </details>
-      )}
     </div>
+    {/* Last on the page, closed: below the routes and the buy box, outside their grid so the sticky
+        box stops at the routes. Closed, it still names the memory a world needs, from its lightest
+        preset to Ultra; open, the memory and the tested devices' frame rates at each preset. */}
+    {(w.tested.length > 0 || w.memory) && (
+      <details class="tested">
+        <summary>
+          <span class="tested-head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6M9.5 14v4"/></svg>
+            {T('System requirements and tested devices')}
+          </span>
+          {w.memory && <span class="tested-gist">{T('{n} GB memory').replace('{n}', `${w.memory[0]}–${w.memory[3]}`)}</span>}
+        </summary>
+        <div class="tested-body">
+          <div class="reqs-wrap">
+            <table class="reqs">
+              <thead><tr><th scope="col">{T('Quality')}</th>{PRESETS.map((p) => <th scope="col">{T(p)}</th>)}</tr></thead>
+              <tbody>
+                {w.memory && <tr><th scope="row">{T('Memory needed')}</th>{w.memory.map((m) => <td>{m} GB</td>)}</tr>}
+                {w.tested.length > 0 && <tr class="reqs-group"><th scope="rowgroup" colspan="5">{T('Tested on')}</th></tr>}
+                {w.tested.map((d) => (
+                  <tr>
+                    <th scope="row">{d.name}<span>{T('{n} GB memory').replace('{n}', String(d.memory))}</span></th>
+                    {d.fps ? d.fps.map((f) => (f === null
+                        ? <td class="reduced"><span aria-hidden="true">–</span><span class="sr-only">{T('Not tested')}</span></td>
+                        : <td>{f} fps</td>))
+                      : <td colspan="4" class={d.smooth ? 'smooth' : 'reduced'}>{T(d.smooth ? 'Smooth' : 'Low detail')}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {(w.testedWith || w.tested.some((d) => d.fps)) && (
+            <p>
+              {w.testedWith && T('Tested with ORQWA {version}.').replace('{version}', w.testedWith)}
+              {w.testedWith && w.tested.some((d) => d.fps) && ' '}
+              {w.tested.some((d) => d.fps) && T('Frame rates are averages over whole rides of every route, measured at 10× speed in a development build, so a normal ride might run smoother.')}
+            </p>
+          )}
+          <p>{T('More devices will follow as we test them.')}</p>
+        </div>
+      </details>
+    )}
     <div class="world-credits">
       <p>{T('The route is recreated from official geodata, true to the road and its gradients. Buildings, trees and other details are approximated.')}</p>
       <p>{T(w.credits)}</p>

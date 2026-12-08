@@ -1096,7 +1096,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-head > .way-tag { flex: none; margin-top: .9em; }
 .world-head .lede { font-size: 1.1rem; }
 .world-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 32px; align-items: start; }
-.world-grid > .tested { grid-column: 1; }
+.world-page > .tested { margin-top: 12px; }
 .world-main { display: grid; gap: 40px; min-width: 0; }
 .gallery { display: grid; gap: 12px; }
 .gallery-main { position: relative; touch-action: pan-y; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--deep); }
@@ -1163,7 +1163,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
   .route-figs { grid-template-columns: 1fr; gap: 12px; }
   .route-map { aspect-ratio: auto; height: 190px; }
 }
-.buybox { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--bar) + 20px); display: grid; gap: 18px; padding: 24px; border-radius: var(--r); border: 1px solid rgba(46, 176, 255, .35); background: linear-gradient(160deg, rgba(46, 176, 255, .14), rgba(46, 176, 255, .03) 60%), var(--ink); }
+.buybox { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--bar) + 20px); display: grid; gap: 18px; padding: 24px; border-radius: var(--r); border: 1px solid rgba(46, 176, 255, .35); background: linear-gradient(160deg, rgba(46, 176, 255, .14), rgba(46, 176, 255, .03) 60%), var(--ink); }
 .buybox .price { font-size: 2.2rem; }
 .buybox .btn { width: 100%; justify-content: center; }
 .buybox .via { font-size: 15px; color: var(--muted); text-align: center; margin-top: -8px; }
@@ -1184,10 +1184,9 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .spec { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; padding-top: 16px; border-top: 1px solid var(--line); margin: 0; }
 .spec dt { color: var(--muted); }
 .spec dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-/* The tested devices, right under Buy: the one thing to check before buying. */
-/* A world's system requirements at the end of its page, closed: the memory it needs in the summary,
-   and open, a table of the presets with the memory and the tested devices' frame rates. The
-   chevron is the FAQ's. */
+/* A world's system requirements at the end of its page, across both columns. Closed: the memory it
+   needs in the summary; open: a table of the presets with the memory and the tested devices' frame
+   rates. The chevron is the FAQ's. */
 .tested { border: 1px solid rgba(46, 176, 255, .35); border-radius: 12px; background: rgba(46, 176, 255, .08); }
 .tested summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 8px 20px; border-radius: 12px; }
 .tested summary::-webkit-details-marker { display: none; }
@@ -1212,7 +1211,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 
 @media (max-width: 1000px) {
   .world-grid { grid-template-columns: 1fr; }
-  .world-grid > .tested, .buybox { grid-column: auto; grid-row: auto; }
+  .buybox { grid-column: auto; grid-row: auto; }
   .buybox { position: static; }
 }
 @media (max-width: 960px) {
