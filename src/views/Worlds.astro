@@ -83,7 +83,7 @@ const faq = [
             <div class="world-body">
               <div class="world-top">
                 <h3><a href={worldUrl(w)}>{w.name}</a></h3>
-                {w.price === 0 ? <span class="way-tag free">{T('Free')}</span> : w.featured && <span class="way-tag new">{T('New')}</span>}
+                {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : w.featured && <span class="way-tag new">{T('New')}</span>}
               </div>
               <p class="world-region">{T(w.region)}</p>
               <p class="world-stats">
@@ -93,9 +93,9 @@ const faq = [
               </p>
             </div>
             <div class="world-foot">
-              {w.soon ? <span class="way-tag soon">{T('Coming soon')}</span> : <>
+              {w.soon ? <a class="btn btn-sm" href={worldUrl(w)}>{T('View World')}</a> : <>
                 <Price lang={lang} world={w} />
-                <BuyButton lang={lang} world={w} small />
+                <BuyButton lang={lang} world={w} small primary />
               </>}
             </div>
           </li>

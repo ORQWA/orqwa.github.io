@@ -1043,6 +1043,7 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 .world-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px 18px; border-top: 1px solid var(--line); }
 .world-foot .price { font-size: 1.6rem; }
 .world-foot .btn { position: relative; z-index: 2; min-height: 44px; flex: none; }
+.world-foot .btn:only-child { margin-left: auto; } /* a world coming soon has no price beside it */
 /* Cards side by side share their rows, so pictures, texts and prices line up across a row. */
 @supports (grid-template-rows: subgrid) {
   .world { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
