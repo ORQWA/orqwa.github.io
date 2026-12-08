@@ -6,7 +6,7 @@ import Price from '../components/Price.astro';
 import FeaturedWorld from '../components/FeaturedWorld.astro';
 import Flag from '../components/Flag.astro';
 import { t, pageUrl, dateLocale, type Lang } from '../i18n';
-import { worlds, totalKm, maxClimb, countryName, type World } from '../lib/worlds';
+import { worlds, totalKm, maxClimb, countryName, MIN_ORQWA, type World } from '../lib/worlds';
 import videoCourse from '../../orqwa-docs/images/readme/video-course.jpg';
 
 interface Props { lang: Lang }
@@ -115,7 +115,7 @@ const faq = [
     <section class="buying" aria-labelledby="buy-h">
       <div class="buying-side">
         <h2 id="buy-h">{T('How Buying Works')}</h2>
-        <p>{T("You buy on Payhip, download the world with its licence key and import it in ORQWA. It takes a couple of minutes, and you don't need an account.")}</p>
+        <p>{T("You buy on Payhip, download the world with its licence key and import it in ORQWA {version} or newer. It takes a couple of minutes, and you don't need an account.").replace('{version}', MIN_ORQWA)}</p>
         <div class="payhip-note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
           <p set:html={T('<a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a> handles the payment, the VAT and your receipt, so your card details never reach this website.')} />

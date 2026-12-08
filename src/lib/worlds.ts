@@ -59,6 +59,8 @@ export const CURRENCY = 'USD';
 /** A price as the page shows it: whole amounts without cents (9), others with both digits (3.49). */
 export const money = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
 export const payhipUrl = (key: string) => `https://payhip.com/b/${key}`;
+/** The oldest ORQWA that opens the worlds: the first with licence keys. */
+export const MIN_ORQWA = '0.7.1';
 /** ORQWA's graphics presets, lightest first, as its settings name them. */
 export const PRESETS = ['Low', 'Medium', 'High', 'Ultra'] as const;
 

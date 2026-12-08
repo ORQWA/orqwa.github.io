@@ -6,7 +6,7 @@ import Profile from '../components/Profile.astro';
 import RouteLine from '../components/RouteLine.astro';
 import { t, pageUrl, asset, dateLocale, type Lang } from '../i18n';
 import { mb } from '../lib/assets';
-import { CURRENCY, PRESETS, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
+import { CURRENCY, MIN_ORQWA, PRESETS, money, payhipUrl, singles, saving, type World } from '../lib/worlds';
 
 interface Props { lang: Lang; world: World }
 const { lang, world: w } = Astro.props;
@@ -122,6 +122,7 @@ const poster = w.video && (await getImage({ src: w.video.poster, width: 1280, fo
         {!w.soon && w.price > 0 && <p class="via" set:html={T('Secure checkout by <a class="ext" href="https://payhip.com" target="_blank" rel="noopener">Payhip</a>')} />}
         <dl class="spec">
           <dt>{T('Download')}</dt><dd>{size}</dd>
+          <dt>{T('Requires')}</dt><dd>{T('ORQWA {version} or newer').replace('{version}', MIN_ORQWA)}</dd>
         </dl>
       </aside>
       {/* Last on the page, closed: below the routes beside the buy box, and below the buy box on a
