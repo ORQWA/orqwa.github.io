@@ -31,21 +31,30 @@ import brienzScheideggDown from '../assets/shots/brienz-aerial-scheidegg-meiring
 import brienzRosenlaui from '../assets/shots/brienz-drone-rosenlaui.jpg';
 import brienzTeaser from '../assets/shots/brienz-teaser-poster.jpg';
 import gotthardProfiles from './gotthard-profiles.json';
-// Swiss Alpine Passes' shots, rendered in native ORQWA at Ultra (its README.md, Teaser pictures).
-import alpineGletsch from '../assets/shots/alpine-ride-gletsch.jpg';
-import alpineTremolaAerial from '../assets/shots/alpine-drone-tremola.jpg';
-import alpineSchoellenen from '../assets/shots/alpine-ride-schoellenen.jpg';
-import alpineGrimsel from '../assets/shots/alpine-ride-grimsel-lake.jpg';
-import alpineFurka from '../assets/shots/alpine-ride-furka-belvedere.jpg';
-import alpineNufenen from '../assets/shots/alpine-ride-nufenen-descent.jpg';
+// Swiss Alpine Passes' shots, rendered in native ORQWA at Ultra (its README.md, Teaser). The Tremola's
+// are left out until its fixes are rendered.
+import alpineFurka from '../assets/shots/alpine-aerial-furka.jpg';
+import alpineAndermatt from '../assets/shots/alpine-aerial-andermatt.jpg';
+import alpineSchoellenen from '../assets/shots/alpine-free-schoellenen.jpg';
+import alpineWassen from '../assets/shots/alpine-free-wassen.jpg';
+import alpineSusten from '../assets/shots/alpine-ride-susten.jpg';
+import alpineGadmen from '../assets/shots/alpine-free-gadmen.jpg';
+import alpineGuttannen from '../assets/shots/alpine-ride-guttannen.jpg';
+import alpineGrimsel from '../assets/shots/alpine-aerial-grimsel.jpg';
+import alpineGrimselRide from '../assets/shots/alpine-ride-grimsel-lake.jpg';
+import alpineBelvedere from '../assets/shots/alpine-free-belvedere.jpg';
+import alpineRealp from '../assets/shots/alpine-ride-realp.jpg';
+import alpineObergesteln from '../assets/shots/alpine-free-obergesteln.jpg';
+import alpineNufenen from '../assets/shots/alpine-free-nufenen.jpg';
 import alpineBedretto from '../assets/shots/alpine-ride-bedretto.jpg';
-import alpineAirolo from '../assets/shots/alpine-ride-airolo-valley.jpg';
-import alpineTremola from '../assets/shots/alpine-ride-tremola.jpg';
-import alpineGotthard from '../assets/shots/alpine-ride-gotthard-lakes.jpg';
-import alpineLukmanier from '../assets/shots/alpine-ride-lukmanier.jpg';
-import alpineLukmanierGallery from '../assets/shots/alpine-ride-lukmanier-gallery.jpg';
-import alpineDisentis from '../assets/shots/alpine-ride-disentis.jpg';
+import alpineGotthard from '../assets/shots/alpine-free-gotthard-lakes.jpg';
+import alpineFaido from '../assets/shots/alpine-ride-faido.jpg';
+import alpineBiasca from '../assets/shots/alpine-aerial-biasca.jpg';
+import alpineLukmanier from '../assets/shots/alpine-aerial-lukmanier.jpg';
+import alpineDisentis from '../assets/shots/alpine-aerial-disentis.jpg';
+import alpineSedrun from '../assets/shots/alpine-free-sedrun.jpg';
 import alpineOberalp from '../assets/shots/alpine-ride-oberalp-lake.jpg';
+import alpineTeaser from '../assets/shots/alpine-teaser-poster.jpg';
 // The maps, last in each gallery, are the world files' preview.png (their card in ORQWA's library):
 // every route drawn on the terrain. Twann – Chasseral from the free .oqx file, Lake Brienz and Swiss
 // Alpine Passes from their builds in orqwa-worlds (worlds/<world>/build/world/).
@@ -254,20 +263,28 @@ const gotthard: World = {
   payhip: 'PLANNED',
   // The world with all four routes (swiss-alpine-passes.oqx); each route alone is 2.1 to 9.5 GB.
   size: 10_971_405_737,
+  video: { src: 'media/worlds/swiss-alpine-passes-teaser.mp4', poster: alpineTeaser },
   pics: [
-    { src: alpineGletsch, alt: 'Riding through Gletsch between the Grimsel and the Furka, the young Rhône and the railway beside the road' },
-    { src: alpineSchoellenen, alt: 'Riding down the Schöllenen gorge between its rock walls' },
-    { src: alpineGrimsel, alt: 'Climbing to the Grimsel Pass beside a reservoir' },
-    { src: alpineFurka, alt: "Climbing the Furka's hairpins past the Hotel Belvédère, the valley below" },
-    { src: alpineNufenen, alt: 'Riding down from the Nufenen Pass, rocky ridges all around' },
+    { src: alpineFurka, alt: "Gletsch, the Rhône glacier and the Furka's hairpins, seen from above" },
+    { src: alpineAndermatt, alt: "Andermatt in the Urseren valley, the Oberalp road's hairpins above it, seen from above" },
+    { src: alpineSchoellenen, alt: 'The hairpins and galleries of the Schöllenen gorge, seen from above' },
+    { src: alpineWassen, alt: 'Riding through Wassen between its timber houses' },
+    { src: alpineSusten, alt: 'Riding the Susten road between a rock face and a stone parapet' },
+    { src: alpineGadmen, alt: 'Riding through Gadmen below the Susten' },
+    { src: alpineGuttannen, alt: 'Riding into Guttannen past its church, cliffs above the valley' },
+    { src: alpineGrimselRide, alt: 'Climbing to the Grimsel Pass beside a reservoir' },
+    { src: alpineGrimsel, alt: 'The Grimselsee, the hairpins to the Grimsel Pass and the Totensee, seen from above' },
+    { src: alpineBelvedere, alt: "Riding up to the Hotel Belvédère on the Furka's hairpins" },
+    { src: alpineRealp, alt: 'Riding into Realp below the Furka' },
+    { src: alpineObergesteln, alt: 'Riding into Obergesteln in the Goms between the railway and the Rhône' },
+    { src: alpineNufenen, alt: 'The lakes on the Nufenen, the Bernese Alps beyond' },
     { src: alpineBedretto, alt: 'Riding down the Val Bedretto between meadows and forest' },
-    { src: alpineAirolo, alt: 'Riding out of Airolo down the Leventina valley' },
-    { src: alpineTremolaAerial, alt: "The Tremola's hairpins on their stone walls, seen from above" },
-    { src: alpineTremola, alt: 'Riding the cobbled Tremola, the old Gotthard road, between its walls' },
-    { src: alpineGotthard, alt: 'Riding the cobbles up to the Gotthard Pass, a lake beside the road' },
-    { src: alpineLukmanier, alt: 'Climbing the open valley to the Lukmanier Pass' },
-    { src: alpineLukmanierGallery, alt: 'Riding through an avalanche gallery by the Lago di Santa Maria, the lake between its pillars' },
-    { src: alpineDisentis, alt: 'Riding through the Surselva near Disentis' },
+    { src: alpineGotthard, alt: 'The hospice on the Gotthard Pass by its lake' },
+    { src: alpineFaido, alt: 'Riding through the narrow street of Faido' },
+    { src: alpineBiasca, alt: 'The Leventina above Biasca, seen from above' },
+    { src: alpineLukmanier, alt: 'The road up to the Lukmanier Pass by the Lago di Santa Maria, seen from above' },
+    { src: alpineDisentis, alt: 'Disentis in the Surselva, seen from above' },
+    { src: alpineSedrun, alt: 'Riding into Sedrun, its church beside the road' },
     { src: alpineOberalp, alt: 'Riding beside the Oberalpsee and the railway, just past the Oberalp Pass' },
     { src: gotthardMap, alt: 'Map of the routes' },
   ],
