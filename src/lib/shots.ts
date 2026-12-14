@@ -13,7 +13,7 @@ import fujiSpring from '../../orqwa-docs/images/showcase/fuji-lake-spring-group.
 import wadaEvening from '../../orqwa-docs/images/showcase/wada-autumn-evening.jpg';
 import videoCourse from '../../orqwa-docs/images/readme/video-course.jpg';
 import groupWindow from '../../orqwa-docs/images/groups/window.jpg';
-import overlay from '../../orqwa-docs/images/readme/overlay.jpg';
+import overlay from '../../orqwa-docs/images/readme/overlay-vlc.jpg';
 
 import courses from '../../orqwa-docs/images/app/courses.png';
 import course from '../../orqwa-docs/images/app/course.png';
@@ -42,7 +42,7 @@ export const ridingShots: Shot[] = [
   { src: nesqueGorge, alt: 'A group above the Gorges de la Nesque in autumn evening light', caption: 'Gorges de la Nesque' },
   { src: fujiSpring, alt: 'A group riding past cherry blossom along a lake below Mount Fuji', caption: 'Cherry blossom in spring' },
   { src: wadaEvening, alt: 'An autumn forest and a view over the hills at evening, in Japan', caption: 'Autumn forest at evening' },
-  { src: overlay, alt: "ORQWA's ride figures in a compact overlay window", caption: 'Overlay on top of any window' },
+  { src: overlay, alt: "ORQWA's ride figures in a compact overlay window on top of VLC", caption: 'Overlay on top of any window' },
   { src: videoCourse, alt: 'Riding a video course in ORQWA', caption: 'Video course' },
   { src: groupWindow, alt: 'The group ride window during a ride, with the invitation, the riders and their ping, voice chat and the group workout', caption: 'Group ride window' },
 ];
