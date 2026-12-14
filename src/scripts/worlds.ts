@@ -15,6 +15,19 @@ export function initWorlds() {
   play?.addEventListener('click', () => void video?.play());
   video?.addEventListener('play', () => { if (play) play.hidden = true; video.controls = true; });
   video?.addEventListener('pause', () => { if (play) play.hidden = false; });
+  // While the teaser plays, the screen stays on. The browser lets go of that when the tab is hidden,
+  // so it is asked for again on coming back.
+  let lock: Promise<WakeLockSentinel | null> | null = null;
+  const wake = () => {
+    if (!video || lock || video.paused || document.hidden || !('wakeLock' in navigator)) return;
+    lock = navigator.wakeLock.request('screen').then(
+      (s) => { s.addEventListener('release', () => { lock = null; }); return s; },
+      () => (lock = null),
+    );
+  };
+  video?.addEventListener('playing', wake);
+  video?.addEventListener('pause', () => void lock?.then((s) => s?.release()));
+  document.addEventListener('visibilitychange', wake);
   const strip = document.querySelector<HTMLElement>('.thumbs');
   const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.thumbs button')];
   // A thumbnail shows its picture or the teaser large, and moves to the middle of its row so the
