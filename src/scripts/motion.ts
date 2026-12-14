@@ -32,9 +32,9 @@ export function initMotion(reels: HTMLElement[], ride?: Ride) {
   hero();
   features();
   const mm = gsap.matchMedia();
-  // Screens: pinned and run by scrolling on every width; phones get a shorter, snappier stretch.
-  mm.add({ wide: '(min-width: 900px)', phone: '(max-width: 899.98px)' }, (ctx) =>
-    screens(reels, lenis, !!ctx.conditions?.phone));
+  // Screens: pinned and run by scrolling on wide screens. On phones the page scrolls past freely
+  // and the reels swipe sideways (global.css).
+  mm.add('(min-width: 900px)', () => screens(reels));
   // How it works: the wide drawings from 1024px (see global.css), the tall ones below.
   mm.add('(min-width: 1024px)', () => {
     const cleanups = [flow(false, lenis), groupFlow(false, lenis), remoteFlow(false, lenis)];
@@ -67,10 +67,10 @@ function features() {
 }
 
 /**
- * The section stays in place while scrolling runs the two reels, in opposite directions. With
- * the pointer outside the middle shot, a scroll skips past the section instead (or back above it).
+ * The section stays in place for a short stretch (one and a half screens) while scrolling runs
+ * the two reels, in opposite directions, then the page moves on.
  */
-function screens(reels: HTMLElement[], lenis: Lenis, phone = false) {
+function screens(reels: HTMLElement[]) {
   const section = document.getElementById('screens');
   if (!section || !reels.length) return;
   const room = (r: HTMLElement) => r.scrollWidth - r.clientWidth;
@@ -78,36 +78,13 @@ function screens(reels: HTMLElement[], lenis: Lenis, phone = false) {
   const apply = () =>
     reels.forEach((r) => (r.scrollLeft = (r.hasAttribute('data-reverse') ? 1 - state.p : state.p) * room(r)));
   apply();
-  const tween = gsap.to(state, {
+  gsap.to(state, {
     p: 1, ease: 'none', onUpdate: apply,
     scrollTrigger: {
-      trigger: section, start: 'top top', end: () => '+=' + Math.max(...reels.map(room)) * (phone ? 0.8 : 1.4),
-      pin: true, scrub: phone ? 0.5 : 0.8, invalidateOnRefresh: true, onRefresh: apply,
+      trigger: section, start: 'top top', end: () => '+=' + Math.round(innerHeight * 1.5),
+      pin: true, scrub: 0.8, invalidateOnRefresh: true, onRefresh: apply,
     },
   });
-  const st = tween.scrollTrigger!;
-
-  // "The middle": a fixed band in the middle of the reels, as wide as a shot in focus, or the
-  // focused shots themselves, which drift off centre a little as the reels run. The wheel event
-  // carries the pointer position, which stays right while the section slides under a still mouse.
-  const inMiddle = (x: number) => {
-    const r = reels[0].getBoundingClientRect();
-    const h = reels[0].querySelector('.shot button')?.clientHeight ?? 0;
-    if (Math.abs(x - (r.left + r.width / 2)) <= h * 8 / 9 * 1.1) return true;
-    return [...section.querySelectorAll('.shot.is-focus button')]
-      .some((b) => { const f = b.getBoundingClientRect(); return x >= f.left && x <= f.right; });
-  };
-  const onWheel = (e: WheelEvent) => {
-    if (!st.isActive || Math.abs(e.deltaY) < Math.abs(e.deltaX) || inMiddle(e.clientX)) return;
-    // Captured before Lenis sees it, so the pinned stretch is skipped instead of scrolled.
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    lenis.scrollTo(e.deltaY > 0 ? st.end + 2 : st.start - 2, { duration: 0.9, lock: true });
-  };
-  window.addEventListener('wheel', onWheel, { passive: false, capture: true });
-  return () => {
-    window.removeEventListener('wheel', onWheel, { capture: true });
-  };
 }
 
 /**
