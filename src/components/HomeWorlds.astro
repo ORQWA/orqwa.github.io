@@ -1,5 +1,6 @@
 ---
-// On the home page, after the devices: the app is free, and worlds are optional detailed roads to buy.
+// On the home page, after the impressions, so the free app shows first: the app is free, and worlds
+// are optional detailed roads to buy.
 // Shows the featured world large, the free demo world, and the way to all worlds as the section's own button.
 import FeaturedWorld from './FeaturedWorld.astro';
 import { t, pageUrl, type Lang } from '../i18n';
@@ -15,7 +16,7 @@ const demo = worlds.find((w) => w.price === 0);
   <section class="home-worlds" id="worlds" aria-labelledby="worlds-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="worlds-h" set:html={T('<em>Premium</em> Worlds')} />
+        <h2 id="worlds-h">{T('Worlds')}</h2>
         <p class="lede">{T('Everything in ORQWA stays free, and worlds are optional. Buying one gets you detailed roads to ride and helps keep the app going.')}</p>
       </div>
       <FeaturedWorld lang={lang} world={featured} level={3} compact />

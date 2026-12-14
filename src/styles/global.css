@@ -942,7 +942,6 @@ footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var
 
 /* Home page, after the devices: the featured world, the free demo world and the way to all worlds. */
 .home-worlds { padding-top: var(--section-gap); }
-.home-worlds h2 em { font-style: normal; color: var(--accent-hi); } /* as the hero's "Watts" */
 .home-worlds-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 16px; padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
 .home-worlds-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .home-worlds-all { display: flex; justify-content: center; margin-top: 28px; }
