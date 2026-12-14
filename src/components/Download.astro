@@ -4,6 +4,7 @@ import SupportStrip from './SupportStrip.astro';
 import { getRelease } from '../lib/release';
 import { formatDate, mb, RELEASES_PAGE, SAMPLE_WORLD, type Slot } from '../lib/assets';
 import firstCourse from '../lib/first-course.json';
+import { worlds } from '../lib/worlds';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -21,6 +22,7 @@ const href = (slot: Slot) => rel.assets[slot]?.url ?? RELEASES_PAGE;
 const name = (slot: Slot) => rel.assets[slot]?.name ?? '';
 const size = (slot: Slot) => (rel.assets[slot] ? mb(rel.assets[slot]!.size) : '–');
 const ext = { target: '_blank', rel: 'noopener' };
+const sample = worlds.find((w) => w.download === SAMPLE_WORLD.url)!;
 
 const platforms = [
   {
@@ -108,11 +110,11 @@ const firstRide = [
             <span class="v"><span data-asset-size={p.os}>{size(p.os)}</span><small>MB</small></span>
             <span class="v" set:html={T(p.needs)} />
           </div>
-          <a class="btn btn-primary" href={href(p.os)} data-asset={p.os} {...ext}>{T(p.button)}</a>
+          <a class="btn btn-primary" href={href(p.os)} data-asset={p.os} data-umami-event="Download app" data-umami-event-os={p.os} {...ext}>{T(p.button)}</a>
           <span class="file" data-asset-name={p.os}>{name(p.os)}</span>
           {'alt' in p && rel.assets[p.alt.slot] && (
             <div class="alt">
-              <a href={href(p.alt.slot)} data-asset={p.alt.slot} {...ext}>{T(p.alt.label)}</a>
+              <a href={href(p.alt.slot)} data-asset={p.alt.slot} data-umami-event="Download app" data-umami-event-os={p.alt.slot} {...ext}>{T(p.alt.label)}</a>
               <span class="mono"><span data-asset-name={p.alt.slot}>{name(p.alt.slot)}</span> · <span data-asset-size={p.alt.slot}>{size(p.alt.slot)}</span> MB</span>
             </div>
           )}
@@ -138,6 +140,26 @@ const firstRide = [
 
     <SupportStrip lang={lang} />
   </div>
+  {/* Opens once the app's download has started (src/scripts/download.ts): the sample world is
+      large, so it is offered to download alongside, with the way to more worlds. Those open in a
+      new tab, so the install steps stay here. */}
+  <dialog class="dl-next" id="dl-next" aria-labelledby="dl-next-h">
+    <div class="dl-next-pic">
+      <button type="button" class="dl-next-close" aria-label={T('Close')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <img src={asset('media/sample-world.webp')} alt="" width="1000" height="563" decoding="async">
+      <small class="pic-credit">{sample.picCredit}</small>
+    </div>
+    <div class="dl-next-body">
+      <h2 class="h3" id="dl-next-h">{T('Your download has started')}</h2>
+      <p>{T("Get the free sample world now too ({size} MB), so it's ready for your first ride.").replace('{size}', mb(SAMPLE_WORLD.size))}</p>
+      <div class="dl-next-go">
+        <a class="btn btn-primary" href={SAMPLE_WORLD.url} data-umami-event="Download world" data-umami-event-world={sample.slug} data-umami-event-place="After app download">{T('Download the sample world')}</a>
+        <a class="btn" href={pageUrl(lang, 'worlds')} {...ext} data-umami-event="More worlds" data-umami-event-place="After app download">{T('More worlds')}</a>
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <section class="first-ride" id="first-ride" aria-labelledby="first-h">
@@ -176,14 +198,14 @@ const firstRide = [
             <span class="v">{firstCourse.summit_m}<small>m</small></span>
             <span class="v">{mb(SAMPLE_WORLD.size)}<small>MB</small></span>
           </div>
-          <a class="btn btn-primary" href={SAMPLE_WORLD.url}>{T('Download the sample world')}</a>
+          <a class="btn btn-primary" href={SAMPLE_WORLD.url} data-umami-event="Download world" data-umami-event-world="twann-chasseral" data-umami-event-place="Sample world">{T('Download the sample world')}</a>
         </div>
         <div class="card">
           <h4 class="h3">{T('Import')}</h4>
           <ol class="install">
             {importSteps.map((s) => <li><span set:html={T(s)} /></li>)}
           </ol>
-          <p class="note" set:html={T('This is a free demo. More will come in the future, and <a href="/support">buying them supports ORQWA</a>.').replace('/support', pageUrl(lang, 'support'))} />
+          <p class="note" set:html={T('This one is free. <a href="/worlds">More worlds</a> are available, and buying one helps keep ORQWA going.').replace('"/worlds"', `"${pageUrl(lang, 'worlds')}" data-umami-event="More worlds" data-umami-event-place="Sample world"`)} />
         </div>
       </div>
     </div>
